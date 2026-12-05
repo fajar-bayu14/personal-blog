@@ -88,7 +88,7 @@ export default function AdminTagsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-bold">Tags</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Tags</h1>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
@@ -120,7 +120,7 @@ export default function AdminTagsPage() {
                   placeholder="nextjs"
                 />
               </div>
-              <Button type="submit" variant="accent" className="w-full">
+              <Button type="submit" className="w-full">
                 <Plus className="h-4 w-4" />
                 Simpan Tag
               </Button>

@@ -1,9 +1,15 @@
 import Link from "next/link";
-import { Clock, ArrowUpRight } from "lucide-react";
+import { Clock, Eye, ArrowUpRight } from "lucide-react";
 import type { Post } from "@/types/api";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Badge,
+  Skeleton,
+} from "@/components/public/nb-ui";
 
 export function ArticleCard({
   post,
@@ -30,6 +36,10 @@ export function ArticleCard({
                 <Clock className="h-3.5 w-3.5" />
                 {post.reading_time_min} min read
               </span>
+              <span className="inline-flex items-center gap-1 font-mono text-xs font-medium opacity-80">
+                <Eye className="h-3.5 w-3.5" />
+                {(post.views_count ?? 0).toLocaleString("id-ID")}
+              </span>
             </div>
             <CardTitle className={featured ? "text-2xl sm:text-3xl" : "text-xl"}>
               {post.title}
@@ -37,7 +47,7 @@ export function ArticleCard({
           </CardHeader>
           <CardContent>
             <p className="line-clamp-3 text-sm sm:text-base leading-relaxed opacity-90">
-              {post.excerpt}
+              {post.excerpt ?? ""}
             </p>
           </CardContent>
         </div>

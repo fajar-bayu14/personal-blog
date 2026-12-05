@@ -43,10 +43,10 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--nb-paper)] p-4">
+    <div className="admin-theme flex min-h-screen items-center justify-center bg-muted/40 p-4 text-foreground">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <Badge variant="yellow" className="w-fit mb-2">
+          <Badge variant="secondary" className="w-fit mb-2">
             CMS Auth (BFF HttpOnly Cookie)
           </Badge>
           <CardTitle className="flex items-center gap-2 text-2xl">
@@ -83,14 +83,14 @@ export default function AdminLoginPage() {
               />
             </div>
 
-            <Button type="submit" variant="accent" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Memverifikasi..." : "Masuk ke Dashboard"}
             </Button>
 
             <div className="pt-2 text-center">
               <Link
                 href="/"
-                className="font-display text-xs font-bold uppercase underline"
+                className="text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
               >
                 Kembali ke Public Blog
               </Link>

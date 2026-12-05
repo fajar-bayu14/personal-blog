@@ -58,7 +58,7 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-bold">Site &amp; SEO Settings</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Site &amp; SEO Settings</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
         <Card>
@@ -164,7 +164,7 @@ export default function AdminSettingsPage() {
           </CardContent>
         </Card>
 
-        <Button type="submit" variant="accent" disabled={saving}>
+        <Button type="submit" disabled={saving}>
           <Save className="h-4 w-4" />
           {saving ? "Menyimpan..." : "Simpan Pengaturan"}
         </Button>

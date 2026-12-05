@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Blog Frontend
 
-## Getting Started
+Next.js App Router frontend for the personal blog and CMS. It consumes the CodeIgniter API at `http://localhost:8080/api/v1`.
 
-First, run the development server:
+## Environment
+
+Copy `.env.example` to `.env.local`:
+
+```dotenv
+BACKEND_API_URL=http://localhost:8080
+NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+REVALIDATE_SECRET=dev-revalidate-secret-change-me
+```
+
+`NEXT_PUBLIC_SITE_URL` must match the browser origin. The BFF rejects state-changing requests whose `Origin` does not match it.
+
+## Commands
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run start
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Authentication flow
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+POST /api/auth/login (BFF)
+  -> backend /auth/login
+  -> access + refresh tokens set as HttpOnly, SameSite=Lax cookies
+  -> browser receives only the public user
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+/api/proxy/* (BFF)
+  -> forwards the access token as Bearer
+  -> on 401, refreshes once, rotates cookies, retries once
 
-## Learn More
+/admin/*
+  -> server layout calls /auth/me
+  -> 401 redirects to /admin/login
+```
 
-To learn more about Next.js, take a look at the following resources:
+Public blog reads call the backend without a token. Tokens are never exposed to client JavaScript or `localStorage`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/(public)/` — public blog routes.
+- `src/app/admin/` — CMS dashboard and login.
+- `src/app/api/auth/` — BFF login, logout, refresh, and current-user routes.
+- `src/app/api/proxy/` — authenticated proxy with refresh-and-retry.
+- `src/lib/api.ts` — public API client and DTO fetch helpers.
+- `src/lib/auth-server.ts` — server-only cookie, refresh, and session helpers.

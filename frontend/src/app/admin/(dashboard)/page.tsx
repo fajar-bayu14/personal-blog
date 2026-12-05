@@ -31,28 +31,24 @@ export default function AdminOverviewPage() {
       value: stats?.total_posts ?? 0,
       sub: `${stats?.published_posts ?? 0} Published • ${stats?.draft_posts ?? 0} Draft`,
       icon: FileText,
-      color: "yellow" as const,
     },
     {
       label: "Total Views",
       value: (stats?.total_views ?? 0).toLocaleString(),
       sub: "All-time article reads",
       icon: Eye,
-      color: "blue" as const,
     },
     {
       label: "Categories & Tags",
       value: `${stats?.total_categories ?? 0} / ${stats?.total_tags ?? 0}`,
       sub: "Taxonomies configured",
       icon: FolderTree,
-      color: "green" as const,
     },
     {
       label: "Media Files",
       value: stats?.total_media ?? 0,
       sub: "WebP optimized assets",
       icon: ImageIcon,
-      color: "orange" as const,
     },
   ];
 
@@ -60,13 +56,13 @@ export default function AdminOverviewPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Dashboard Overview</h1>
-          <p className="text-sm text-[var(--nb-ink-sec)]">
+          <h1 className="text-3xl font-semibold tracking-tight">Dashboard Overview</h1>
+          <p className="text-sm text-muted-foreground">
             Ringkasan performa konten dan status CMS.
           </p>
         </div>
         <Link href="/admin/posts/new">
-          <Button variant="accent">
+          <Button>
             <Plus className="h-4 w-4" />
             Tulis Artikel
           </Button>
@@ -88,13 +84,13 @@ export default function AdminOverviewPage() {
               <Card key={item.label}>
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <Badge variant={item.color}>{item.label}</Badge>
-                    <Icon className="h-5 w-5" />
+                    <Badge variant="secondary">{item.label}</Badge>
+                    <Icon className="h-4 w-4 text-muted-foreground" />
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="font-display text-3xl font-bold">{item.value}</div>
-                  <p className="mt-1 text-xs text-[var(--nb-ink-sec)]">{item.sub}</p>
+                  <div className="text-3xl font-bold tracking-tight">{item.value}</div>
+                  <p className="mt-1 text-xs text-muted-foreground">{item.sub}</p>
                 </CardContent>
               </Card>
             );
@@ -107,7 +103,7 @@ export default function AdminOverviewPage() {
           <CardTitle className="mb-2 text-lg">
             Backend API (Port 8080) Belum Terhubung
           </CardTitle>
-          <p className="text-sm text-[var(--nb-ink-sec)]">
+          <p className="text-sm text-muted-foreground">
             Statistik akan otomatis terisi dari{" "}
             <code className="font-mono">GET http://localhost:8080/api/v1/admin/stats</code>{" "}
             setelah backend CodeIgniter 4 siap dan Anda login.

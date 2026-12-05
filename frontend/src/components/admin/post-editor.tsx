@@ -136,12 +136,12 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-4 border-[var(--nb-border)] bg-[var(--nb-surface)] p-4 shadow-[6px_6px_0_var(--nb-shadow)]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-card p-4 shadow-xs">
         <div>
-          <h1 className="font-display text-2xl font-bold">
+          <h1 className="text-2xl font-semibold tracking-tight">
             {isEditing ? "Edit Artikel" : "Tulis Artikel Baru"}
           </h1>
-          <p className="text-xs text-[var(--nb-ink-sec)] font-mono">
+          <p className="text-xs text-muted-foreground font-mono">
             Auto-save lokal aktif • Status: {status.toUpperCase()}
           </p>
         </div>
@@ -155,7 +155,6 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
             Save Draft
           </Button>
           <Button
-            variant="accent"
             disabled={saving}
             onClick={() => handleSave("published")}
           >
@@ -220,7 +219,7 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
                     id="post-status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value as PostStatus)}
-                    className="h-10 border-[3px] border-[var(--nb-border)] bg-[var(--nb-surface)] px-3 font-mono text-sm font-bold"
+                    className="h-9 rounded-md border border-input bg-background px-3 text-sm font-medium"
                   >
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
@@ -243,7 +242,7 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
           {/* Split-Pane Markdown Editor & Live Preview */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card className="flex flex-col">
-              <CardHeader className="border-b-[3px] border-[var(--nb-border)] py-3">
+              <CardHeader className="border-b py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="text-base">Markdown Editor</CardTitle>
                   <div className="flex items-center gap-1.5">
@@ -307,10 +306,10 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
             </Card>
 
             <Card className="flex flex-col">
-              <CardHeader className="border-b-[3px] border-[var(--nb-border)] py-3 bg-[var(--nb-paper)]">
+              <CardHeader className="border-b py-3">
                 <CardTitle className="text-base">Live Reader Preview</CardTitle>
               </CardHeader>
-              <CardContent className="flex-1 overflow-y-auto p-6 bg-[var(--nb-paper)] max-h-[480px]">
+              <CardContent className="flex-1 overflow-y-auto p-6 max-h-[480px]">
                 <MarkdownRenderer content={contentMd} />
               </CardContent>
             </Card>
@@ -389,7 +388,7 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
               <CardTitle>Live Google SERP Preview</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="border-[3px] border-[var(--nb-border)] bg-white p-5 text-left text-black">
+              <div className="rounded-md border bg-white p-5 text-left text-black">
                 <p className="truncate font-mono text-xs text-[#15803d]">
                   {serpUrl}
                 </p>

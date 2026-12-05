@@ -12,6 +12,7 @@ class PostModel extends Model
     protected $primaryKey    = 'id';
     protected $allowedFields = [
         'category_id',
+        'featured_media_id',
         'title',
         'slug',
         'excerpt',
@@ -29,6 +30,20 @@ class PostModel extends Model
     protected $useTimestamps = true;
     protected $createdField  = 'created_at';
     protected $updatedField  = 'updated_at';
+    protected $returnType    = 'array';
+
+    public function published(): self
+    {
+        return $this->where('status', 'published');
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findPublishedBySlug(string $slug): ?array
+    {
+        return $this->published()->where('slug', $slug)->first();
+    }
 
     /**
      * Adds one view without read-modify-write races.

@@ -1,5 +1,5 @@
 import { ArticleCardSkeleton } from "@/components/public/article-card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/public/nb-ui";
 
 export default function SearchLoading() {
   return (

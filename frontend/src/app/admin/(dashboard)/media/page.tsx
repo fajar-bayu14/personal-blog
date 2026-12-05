@@ -86,8 +86,8 @@ export default function AdminMediaPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Media Library</h1>
-          <p className="text-sm text-[var(--nb-ink-sec)]">
+          <h1 className="text-3xl font-semibold tracking-tight">Media Library</h1>
+          <p className="text-sm text-muted-foreground">
             Upload JPG/PNG/WebP — otomatis dioptimasi ke WebP oleh backend CI4.
           </p>
         </div>
@@ -99,7 +99,7 @@ export default function AdminMediaPage() {
             onChange={handleUpload}
             disabled={uploading}
           />
-          <span className="inline-flex h-11 items-center gap-2 border-4 border-[var(--nb-border)] bg-[var(--nb-yellow)] px-5 font-display text-sm font-bold text-black shadow-[4px_4px_0_var(--nb-shadow)]">
+          <span className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90">
             <Upload className="h-4 w-4" />
             {uploading ? "Uploading..." : "Upload Image"}
           </span>
@@ -124,7 +124,7 @@ export default function AdminMediaPage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
             <Card key={item.id} className="overflow-hidden">
-              <div className="aspect-video border-b-[3px] border-[var(--nb-border)] bg-[var(--nb-muted)]">
+              <div className="aspect-video border-b bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.url_path}

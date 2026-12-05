@@ -1,15 +1,18 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search as SearchIcon } from "lucide-react";
 import type { Post } from "@/types/api";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Input, Badge, Card } from "@/components/public/nb-ui";
 import { ArticleCard, ArticleCardSkeleton } from "@/components/public/article-card";
-import { Card } from "@/components/ui/card";
 
-export default function SearchPage() {
-  const [query, setQuery] = React.useState("");
+function SearchClient() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
+
+  const [query, setQuery] = React.useState(initialQuery);
   const [results, setResults] = React.useState<Post[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [offline, setOffline] = React.useState(false);
@@ -105,5 +108,21 @@ export default function SearchPage() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ArticleCardSkeleton />
+          <ArticleCardSkeleton />
+          <ArticleCardSkeleton />
+        </div>
+      }
+    >
+      <SearchClient />
+    </Suspense>
   );
 }

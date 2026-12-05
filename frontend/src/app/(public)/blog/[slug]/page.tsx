@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Calendar, Clock, ArrowLeft } from "lucide-react";
 import { getPostBySlug } from "@/lib/api";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/public/nb-ui";
 import { MarkdownRenderer } from "@/components/public/markdown-renderer";
 import {
   TableOfContents,
@@ -31,14 +31,14 @@ export async function generateMetadata({
 
   return {
     title: post.meta_title || post.title,
-    description: post.meta_description || post.excerpt,
+    description: post.meta_description || post.excerpt || undefined,
     alternates: post.canonical_url
       ? { canonical: post.canonical_url }
       : undefined,
     robots: post.noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       title: post.meta_title || post.title,
-      description: post.meta_description || post.excerpt,
+      description: post.meta_description || post.excerpt || undefined,
       type: "article",
       publishedTime: post.published_at || undefined,
       images: post.og_image_url ? [post.og_image_url] : undefined,
@@ -83,7 +83,7 @@ export default async function ArticleDetailPage({
     );
   }
 
-  const headings = extractHeadings(post.content_md);
+  const headings = extractHeadings(post.content_md ?? "");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -159,7 +159,7 @@ export default async function ArticleDetailPage({
       <div className="flex flex-col lg:flex-row lg:items-start lg:gap-10">
         <div className="min-w-0 flex-1">
           <TableOfContents headings={headings} />
-          <MarkdownRenderer content={post.content_md} />
+          <MarkdownRenderer content={post.content_md ?? ""} />
         </div>
       </div>
 

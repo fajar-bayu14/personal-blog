@@ -35,7 +35,8 @@ export interface Category {
   slug: string;
   description?: string | null;
   posts_count?: number;
-  created_at?: string;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface Tag {
@@ -62,13 +63,13 @@ export type PostStatus = "draft" | "published" | "scheduled";
 
 export interface Post {
   id: number;
-  author_id: number;
+  author_id?: number | null;
   category_id?: number | null;
   featured_media_id?: number | null;
   title: string;
   slug: string;
-  excerpt: string;
-  content_md: string;
+  excerpt?: string | null;
+  content_md?: string | null;
   status: PostStatus;
   is_featured: boolean;
   reading_time_min: number;
@@ -79,8 +80,8 @@ export interface Post {
   og_image_url?: string | null;
   noindex: boolean;
   published_at?: string | null;
-  created_at: string;
-  updated_at: string;
+  created_at?: string | null;
+  updated_at?: string | null;
   author?: Pick<User, "id" | "name" | "bio" | "avatar_url">;
   category?: Category | null;
   tags?: Tag[];

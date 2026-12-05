@@ -29,8 +29,8 @@ export async function GET() {
       <title>${escapeXml(post.title)}</title>
       <link>${baseUrl}/blog/${escapeXml(post.slug)}</link>
       <guid>${baseUrl}/blog/${escapeXml(post.slug)}</guid>
-      <description>${escapeXml(post.excerpt)}</description>
-      <pubDate>${new Date(post.published_at || post.created_at).toUTCString()}</pubDate>
+      <description>${escapeXml(post.excerpt ?? "")}</description>
+      <pubDate>${new Date(post.published_at || post.created_at || new Date().toISOString()).toUTCString()}</pubDate>
     </item>`
     )
     .join("");

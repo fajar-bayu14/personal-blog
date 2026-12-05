@@ -2,9 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, Search, PenSquare } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet } from "@/components/ui/sheet";
+import { Menu, Search } from "lucide-react";
+import { Button, Sheet } from "@/components/public/nb-ui";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader({ siteName = "MY BLOG" }: { siteName?: string }) {
@@ -44,13 +43,6 @@ export function SiteHeader({ siteName = "MY BLOG" }: { siteName?: string }) {
           >
             Search
           </Link>
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 hover:bg-[var(--nb-yellow)] hover:text-black px-2 py-1 transition-colors"
-          >
-            <PenSquare className="h-4 w-4" />
-            CMS
-          </Link>
         </nav>
 
         <div className="flex items-center gap-2.5">
@@ -59,7 +51,7 @@ export function SiteHeader({ siteName = "MY BLOG" }: { siteName?: string }) {
               <Search className="h-5 w-5" />
             </Button>
           </Link>
-          <ThemeToggle />
+          <ThemeToggle neubrutalism />
         </div>
       </div>
 
@@ -78,13 +70,6 @@ export function SiteHeader({ siteName = "MY BLOG" }: { siteName?: string }) {
             className="border-[3px] border-[var(--nb-border)] bg-[var(--nb-surface)] px-4 py-3 shadow-[4px_4px_0_var(--nb-shadow)]"
           >
             Search
-          </Link>
-          <Link
-            href="/admin"
-            onClick={() => setMobileOpen(false)}
-            className="border-[3px] border-[var(--nb-border)] bg-[var(--nb-yellow)] text-black px-4 py-3 shadow-[4px_4px_0_var(--nb-shadow)]"
-          >
-            Admin CMS
           </Link>
         </div>
       </Sheet>

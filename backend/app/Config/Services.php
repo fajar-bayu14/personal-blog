@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Libraries\AuthService;
 use CodeIgniter\Config\BaseService;
 
 /**
@@ -19,6 +20,15 @@ use CodeIgniter\Config\BaseService;
  */
 class Services extends BaseService
 {
+    public static function auth(bool $getShared = true): AuthService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('auth');
+        }
+
+        return new AuthService();
+    }
+
     /*
      * public static function example($getShared = true)
      * {

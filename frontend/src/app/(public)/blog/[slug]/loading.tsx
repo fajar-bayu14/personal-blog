@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/public/nb-ui";
 
 export default function ArticleDetailLoading() {
   return (

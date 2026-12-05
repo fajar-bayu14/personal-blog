@@ -14,9 +14,6 @@ export function SiteFooter({ siteName = "My Blog" }: { siteName?: string }) {
           <Link href="/sitemap.xml" className="underline decoration-2 underline-offset-4 hover:bg-[var(--nb-yellow)] hover:text-black px-1">
             Sitemap
           </Link>
-          <Link href="/admin" className="underline decoration-2 underline-offset-4 hover:bg-[var(--nb-yellow)] hover:text-black px-1">
-            CMS
-          </Link>
         </div>
       </div>
     </footer>

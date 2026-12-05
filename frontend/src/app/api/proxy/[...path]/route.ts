@@ -1,26 +1,37 @@
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { BACKEND_URL } from "@/lib/api";
 import { ACCESS_TOKEN_COOKIE } from "@/lib/auth";
+import {
+  clearAuthCookies,
+  isSameOrigin,
+  refreshSession,
+  setAuthCookies,
+  type AuthTokens,
+} from "@/lib/auth-server";
 
 async function forwardRequest(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
+  if (
+    request.method !== "GET" &&
+    request.method !== "HEAD" &&
+    !isSameOrigin(request)
+  ) {
+    return NextResponse.json(
+      { success: false, message: "Forbidden" },
+      { status: 403 }
+    );
+  }
+
   const { path } = await context.params;
   const targetPath = path.join("/");
   const search = request.nextUrl.search;
   const targetUrl = `${BACKEND_URL}/api/v1/${targetPath}${search}`;
 
   const cookieStore = await cookies();
-  const token = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
-
-  const headers = new Headers();
-  headers.set("Accept", "application/json");
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
   const contentType = request.headers.get("content-type");
   let body: BodyInit | undefined;
 
@@ -28,24 +39,57 @@ async function forwardRequest(
     if (contentType?.includes("multipart/form-data")) {
       body = await request.formData();
     } else {
-      if (contentType) headers.set("Content-Type", contentType);
       body = await request.text();
     }
   }
 
-  try {
-    const res = await fetch(targetUrl, {
+  const send = async (token?: string) => {
+    const headers = new Headers();
+    headers.set("Accept", "application/json");
+
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+
+    if (contentType && !contentType.includes("multipart/form-data")) {
+      headers.set("Content-Type", contentType);
+    }
+
+    return fetch(targetUrl, {
       method: request.method,
       headers,
       body,
       cache: "no-store",
     });
+  };
+
+  try {
+    const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+    let res = await send(accessToken);
+    let rotated: AuthTokens | null = null;
+
+    if (res.status === 401) {
+      rotated = await refreshSession();
+
+      if (rotated) {
+        res = await send(rotated.access_token);
+      }
+    }
 
     const data = await res.json().catch(() => null);
-    return NextResponse.json(
+
+    const response = NextResponse.json(
       data ?? { success: res.ok, message: res.statusText },
       { status: res.status }
     );
+
+    if (rotated && res.status !== 401) {
+      setAuthCookies(response, rotated);
+    } else if (res.status === 401) {
+      clearAuthCookies(response);
+    }
+
+    return response;
   } catch {
     return NextResponse.json(
       {

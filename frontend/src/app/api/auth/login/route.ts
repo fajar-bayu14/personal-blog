@@ -5,8 +5,16 @@ import {
   COOKIE_OPTIONS,
   REFRESH_TOKEN_COOKIE,
 } from "@/lib/auth";
+import { isSameOrigin } from "@/lib/auth-server";
 
 export async function POST(request: Request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json(
+      { success: false, message: "Forbidden" },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = await request.json();
     const res = await fetch(`${BACKEND_URL}/api/v1/auth/login`, {

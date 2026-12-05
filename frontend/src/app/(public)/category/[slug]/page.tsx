@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { getPosts } from "@/lib/api";
 import { ArticleCard } from "@/components/public/article-card";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Badge, Card, CardTitle } from "@/components/public/nb-ui";
 
 export async function generateMetadata({
   params,

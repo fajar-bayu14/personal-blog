@@ -1,0 +1,191 @@
+import type { Category, Post } from "@/types/api";
+
+export const DUMMY_CATEGORIES: Category[] = [
+  {
+    id: 1,
+    name: "Architecture",
+    slug: "architecture",
+    description: "Pola desain sistem, decoupled CMS, dan arsitektur web modern.",
+    posts_count: 2,
+    created_at: "2026-12-01T08:00:00Z",
+    updated_at: "2026-12-01T08:00:00Z",
+  },
+  {
+    id: 2,
+    name: "Database",
+    slug: "database",
+    description: "Optimasi SQLite3 WAL mode, indexing, dan full-text search FTS5.",
+    posts_count: 2,
+    created_at: "2026-12-01T08:00:00Z",
+    updated_at: "2026-12-01T08:00:00Z",
+  },
+  {
+    id: 3,
+    name: "Frontend",
+    slug: "frontend",
+    description: "Next.js App Router, React Server Components, dan tipografi editorial.",
+    posts_count: 1,
+    created_at: "2026-12-01T08:00:00Z",
+    updated_at: "2026-12-01T08:00:00Z",
+  },
+  {
+    id: 4,
+    name: "Backend",
+    slug: "backend",
+    description: "REST API CodeIgniter 4, autentikasi JWT, dan caching.",
+    posts_count: 1,
+    created_at: "2026-12-01T08:00:00Z",
+    updated_at: "2026-12-01T08:00:00Z",
+  },
+];
+
+const categoryMap = new Map(DUMMY_CATEGORIES.map((c) => [c.id, c]));
+
+export const DUMMY_POSTS: Post[] = [
+  {
+    id: 1,
+    category_id: 1,
+    title: "Membangun Personal Blog & Headless CMS yang Cepat dengan CodeIgniter 4 dan Next.js",
+    slug: "headless-cms-ci4-nextjs",
+    excerpt:
+      "Mengapa memisahkan backend REST API (CI4 + SQLite3) dan frontend App Router menghasilkan performa jauh lebih ringan dibanding CMS monolitik tradisional.",
+    content_md:
+      "## Mengapa Decoupled?\n\nMemisahkan **backend** dan **frontend** membuat kontrak API tetap bersih dan portabel.",
+    status: "published",
+    is_featured: true,
+    reading_time_min: 7,
+    views_count: 1842,
+    meta_title: "Headless CMS dengan CodeIgniter 4 dan Next.js",
+    meta_description:
+      "Arsitektur personal blog decoupled menggunakan CI4 REST API, SQLite3 WAL, dan Next.js App Router.",
+    canonical_url: null,
+    og_image_url: null,
+    noindex: false,
+    published_at: "2026-12-05T09:00:00Z",
+    created_at: "2026-12-05T08:30:00Z",
+    updated_at: "2026-12-05T09:00:00Z",
+    category: categoryMap.get(1) ?? null,
+  },
+  {
+    id: 2,
+    category_id: 2,
+    title: "Optimasi SQLite3 WAL Mode & Composite Index untuk Traffic Blog Harian",
+    slug: "optimasi-sqlite3-wal-mode",
+    excerpt:
+      "Konfigurasi PRAGMA journal_mode = WAL, busy_timeout, dan composite index (status, published_at) untuk mencegah database lock dan menjaga query di bawah 10ms.",
+    content_md:
+      "## Mengaktifkan WAL Mode\n\nWrite-Ahead Logging memungkinkan pembacaan dan penulisan berjalan bersamaan tanpa saling memblokir.",
+    status: "published",
+    is_featured: false,
+    reading_time_min: 5,
+    views_count: 1290,
+    meta_title: null,
+    meta_description: null,
+    canonical_url: null,
+    og_image_url: null,
+    noindex: false,
+    published_at: "2026-12-04T14:20:00Z",
+    created_at: "2026-12-04T13:50:00Z",
+    updated_at: "2026-12-04T14:20:00Z",
+    category: categoryMap.get(2) ?? null,
+  },
+  {
+    id: 3,
+    category_id: 3,
+    title: "Read-First Neubrutalism: Menyeimbangkan Estetika Tegas dan Kenyamanan Membaca",
+    slug: "read-first-neubrutalism-design-system",
+    excerpt:
+      "Bagaimana prinsip 60-30-10 dengan kanvas Warm Paper (#FFFBEB) dan tipografi Plus Jakarta Sans menjaga mata tetap nyaman di artikel panjang.",
+    content_md:
+      "## Prinsip 60-30-10\n\nGunakan aksen cerah hanya pada kartu unggulan, tombol CTA, dan badge—bukan latar paragraf.",
+    status: "published",
+    is_featured: false,
+    reading_time_min: 6,
+    views_count: 964,
+    meta_title: null,
+    meta_description: null,
+    canonical_url: null,
+    og_image_url: null,
+    noindex: false,
+    published_at: "2026-12-03T10:15:00Z",
+    created_at: "2026-12-03T09:40:00Z",
+    updated_at: "2026-12-03T10:15:00Z",
+    category: categoryMap.get(3) ?? null,
+  },
+  {
+    id: 4,
+    category_id: 4,
+    title: "Merancang Kontrak REST API /api/v1 yang Konsisten dan Framework-Agnostic",
+    slug: "kontrak-rest-api-v1-konsisten",
+    excerpt:
+      "Standar response envelope success, message, data, meta, dan errors agar frontend Next.js maupun klien lain dapat mengonsumsi API tanpa kejutan.",
+    content_md:
+      "## Response Envelope\n\nFormat JSON yang seragam mempermudah validasi tipe di TypeScript dan penanganan error di BFF.",
+    status: "published",
+    is_featured: false,
+    reading_time_min: 4,
+    views_count: 745,
+    meta_title: null,
+    meta_description: null,
+    canonical_url: null,
+    og_image_url: null,
+    noindex: false,
+    published_at: "2026-12-02T16:00:00Z",
+    created_at: "2026-12-02T15:30:00Z",
+    updated_at: "2026-12-02T16:00:00Z",
+    category: categoryMap.get(4) ?? null,
+  },
+  {
+    id: 5,
+    category_id: 2,
+    title: "Full-Text Search Instan Menggunakan SQLite FTS5 Triggers",
+    slug: "full-text-search-sqlite-fts5",
+    excerpt:
+      "Menyinkronkan virtual table posts_fts secara otomatis lewat trigger AFTER INSERT, UPDATE, dan DELETE untuk pencarian artikel dalam hitungan milidetik.",
+    content_md:
+      "## Virtual Table FTS5\n\nPencarian kata kunci pada judul, excerpt, dan konten Markdown berjalan cepat tanpa search engine eksternal.",
+    status: "published",
+    is_featured: false,
+    reading_time_min: 5,
+    views_count: 618,
+    meta_title: null,
+    meta_description: null,
+    canonical_url: null,
+    og_image_url: null,
+    noindex: false,
+    published_at: "2026-12-01T11:30:00Z",
+    created_at: "2026-12-01T11:00:00Z",
+    updated_at: "2026-12-01T11:30:00Z",
+    category: categoryMap.get(2) ?? null,
+  },
+  {
+    id: 6,
+    category_id: 1,
+    title: "Strategi Hybrid Skeleton Loading & ISR untuk CLS < 0.05",
+    slug: "hybrid-skeleton-loading-isr",
+    excerpt:
+      "Mengombinasikan route-level loading.tsx, React Suspense, dan Next.js On-Demand Revalidation agar SEO tetap maksimal tanpa layar kosong.",
+    content_md:
+      "## Nol Layout Shift\n\nUkuran skeleton disamakan dengan dimensi kartu artikel asli agar CLS tetap di bawah 0.05.",
+    status: "published",
+    is_featured: false,
+    reading_time_min: 4,
+    views_count: 512,
+    meta_title: null,
+    meta_description: null,
+    canonical_url: null,
+    og_image_url: null,
+    noindex: false,
+    published_at: "2026-11-30T09:00:00Z",
+    created_at: "2026-11-30T08:30:00Z",
+    updated_at: "2026-11-30T09:00:00Z",
+    category: categoryMap.get(1) ?? null,
+  },
+];
+
+export function getDummyPostsWithCategories() {
+  return {
+    categories: DUMMY_CATEGORIES,
+    posts: DUMMY_POSTS,
+  };
+}

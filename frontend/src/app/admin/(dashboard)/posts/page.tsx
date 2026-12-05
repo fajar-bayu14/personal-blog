@@ -18,10 +18,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const statusBadgeVariant: Record<PostStatus, "green" | "orange" | "blue"> = {
-  published: "green",
-  draft: "orange",
-  scheduled: "blue",
+const statusBadgeVariant: Record<PostStatus, "default" | "secondary" | "outline"> = {
+  published: "default",
+  draft: "secondary",
+  scheduled: "outline",
 };
 
 export default function AdminPostsPage() {
@@ -88,13 +88,13 @@ export default function AdminPostsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Posts Management</h1>
-          <p className="text-sm text-[var(--nb-ink-sec)]">
+          <h1 className="text-3xl font-semibold tracking-tight">Posts Management</h1>
+          <p className="text-sm text-muted-foreground">
             Kelola artikel draft, terjadwal, dan terbit.
           </p>
         </div>
         <Link href="/admin/posts/new">
-          <Button variant="accent">
+          <Button>
             <Plus className="h-4 w-4" />
             New Post
           </Button>
@@ -113,9 +113,9 @@ export default function AdminPostsPage() {
             <Button
               key={st}
               size="sm"
-              variant={statusFilter === st ? "accent" : "outline"}
+              variant={statusFilter === st ? "default" : "outline"}
               onClick={() => setStatusFilter(st)}
-              className="uppercase"
+              className="capitalize"
             >
               {st}
             </Button>
@@ -164,7 +164,9 @@ export default function AdminPostsPage() {
                   </TableCell>
                   <TableCell className="font-mono">{post.views_count}</TableCell>
                   <TableCell className="font-mono text-xs">
-                    {new Date(post.updated_at).toLocaleDateString("id-ID")}
+                    {post.updated_at
+                      ? new Date(post.updated_at).toLocaleDateString("id-ID")
+                      : "-"}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center gap-2">
