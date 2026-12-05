@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getPosts } from "@/lib/api";
+import { getCategories, getPosts } from "@/lib/api";
+import { buildArchiveMetadata } from "@/lib/metadata";
 import { ArticleCard } from "@/components/public/article-card";
 import { ScrollRevealGrid } from "@/components/public/scroll-reveal-grid";
 import { Badge, Card, CardTitle } from "@/components/public/nb-ui";
@@ -10,10 +11,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  return {
-    title: `Category: ${slug}`,
-    description: `Artikel dalam kategori ${slug}`,
-  };
+  const categoriesRes = await getCategories();
+  const category = categoriesRes.data?.find((item) => item.slug === slug);
+  const name = category?.name?.trim() || slug.replace(/-/g, " ");
+  const description =
+    category?.description?.trim() || `Artikel dalam kategori ${name}`;
+
+  return buildArchiveMetadata({
+    title: `Kategori: ${name}`,
+    description,
+    path: `/category/${slug}`,
+  });
 }
 
 export default async function CategoryArchivePage({

@@ -1,11 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Rss, Search as SearchIcon } from "lucide-react";
 import { getCategories, getPosts, getSiteSettings } from "@/lib/api";
+import { buildHomeJsonLd, buildHomeMetadata } from "@/lib/metadata";
 import { getDummyPostsWithCategories } from "@/lib/dummy-posts";
 import { HomepageFeed } from "@/components/public/homepage-feed";
 import { Badge, Button, Card, CardTitle, Input } from "@/components/public/nb-ui";
 
 import type { Category, Post } from "@/types/api";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settingsRes = await getSiteSettings();
+
+  return buildHomeMetadata(settingsRes.data);
+}
 
 function deriveCategoriesFromPosts(posts: Post[]): Category[] {
   const map = new Map<number, Category>();
@@ -49,9 +57,14 @@ export default async function HomePage({
         ? dummy!.categories
         : deriveCategoriesFromPosts(posts);
   const settings = settingsRes.data;
+  const jsonLd = buildHomeJsonLd(settings);
 
   return (
     <div className="space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Editorial Magazine Hero Split */}
       <section className="grid grid-cols-1 gap-6 border-[3px] sm:border-4 border-[var(--nb-border)] bg-[var(--nb-surface)] p-6 sm:p-8 shadow-[4px_4px_0_var(--nb-shadow)] sm:shadow-[8px_8px_0_var(--nb-shadow)] lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-8 space-y-3">

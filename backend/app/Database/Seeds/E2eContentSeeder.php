@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Database\Seeds;
 
+use App\Libraries\SettingsService;
 use CodeIgniter\Database\Seeder;
 
 class E2eContentSeeder extends Seeder
@@ -11,6 +12,13 @@ class E2eContentSeeder extends Seeder
     public function run()
     {
         $now = date('Y-m-d H:i:s');
+
+        (new SettingsService($this->db))->update([
+            'site_name'        => 'E2E Blog',
+            'site_description' => 'E2E blog description for metadata checks.',
+            'default_og_image' => 'https://example.com/e2e-og.png',
+            'author_name'      => 'E2E Author',
+        ]);
 
         $this->db->table('users')->insert([
             'name'          => 'E2E Admin',
@@ -39,6 +47,21 @@ class E2eContentSeeder extends Seeder
             'published_at'     => $now,
             'created_at'       => $now,
             'updated_at'       => $now,
+        ]);
+        $postId = (int) $this->db->insertID();
+
+        $this->db->table('tags')->insert([
+            'name'       => 'E2E Tag',
+            'slug'       => 'e2e-tag',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $tagId = (int) $this->db->insertID();
+
+        $this->db->table('post_tags')->insert([
+            'post_id'    => $postId,
+            'tag_id'     => $tagId,
+            'created_at' => $now,
         ]);
     }
 }

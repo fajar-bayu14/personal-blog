@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Calendar, Clock, ArrowLeft } from "lucide-react";
-import { getPostBySlug } from "@/lib/api";
+import { getPostBySlug, getSiteSettings } from "@/lib/api";
 import { Badge } from "@/components/public/nb-ui";
 import { MarkdownRenderer } from "@/components/public/markdown-renderer";
 import { TableOfContents } from "@/components/public/table-of-contents";
 import { ReadingProgressBar } from "@/components/public/reading-progress";
 import { extractHeadings } from "@/lib/toc";
+import { buildArticleJsonLd, buildArticleMetadata } from "@/lib/metadata";
 import {
   RelatedPosts,
   RelatedPostsSkeleton,
@@ -24,28 +25,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const res = await getPostBySlug(slug);
+  const [res, settingsRes] = await Promise.all([
+    getPostBySlug(slug),
+    getSiteSettings(),
+  ]);
   const post = res.data;
 
   if (!post) {
-    return { title: "Article" };
+    return { title: "Article", robots: { index: false, follow: true } };
   }
 
-  return {
-    title: post.meta_title || post.title,
-    description: post.meta_description || post.excerpt || undefined,
-    alternates: post.canonical_url
-      ? { canonical: post.canonical_url }
-      : undefined,
-    robots: post.noindex ? { index: false, follow: true } : undefined,
-    openGraph: {
-      title: post.meta_title || post.title,
-      description: post.meta_description || post.excerpt || undefined,
-      type: "article",
-      publishedTime: post.published_at || undefined,
-      images: post.og_image_url ? [post.og_image_url] : undefined,
-    },
-  };
+  return buildArticleMetadata(post, settingsRes.data);
 }
 
 export default async function ArticleDetailPage({
@@ -54,7 +44,10 @@ export default async function ArticleDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const res = await getPostBySlug(slug);
+  const [res, settingsRes] = await Promise.all([
+    getPostBySlug(slug),
+    getSiteSettings(),
+  ]);
 
   if (!res.ok && !res.offline) {
     notFound();
@@ -87,17 +80,7 @@ export default async function ArticleDetailPage({
 
   const headings = extractHeadings(post.content_md ?? "");
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
-    datePublished: post.published_at,
-    dateModified: post.updated_at,
-    author: post.author
-      ? { "@type": "Person", name: post.author.name }
-      : undefined,
-  };
+  const jsonLd = buildArticleJsonLd(post, settingsRes.data);
 
   return (
     <article>

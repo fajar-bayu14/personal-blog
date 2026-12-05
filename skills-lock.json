@@ -1,5 +1,12 @@
 {
   "skills": {
+    "humanizer-id": {
+      "commit": "1c6dd000a133fc31e29feda2d21d51f0b8c55a91",
+      "computedHash": "481eb2c55d69be3fe9386ae849e02a454a9760986ccf4104889e9637b89a0809",
+      "skillPath": "SKILL.md",
+      "source": "apissaj/humanizer-id",
+      "sourceType": "github"
+    },
     "migrate-radix-to-base": {
       "commit": "f171c8ffcd10316e1133fc176d5c67cbe862c03c",
       "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe",

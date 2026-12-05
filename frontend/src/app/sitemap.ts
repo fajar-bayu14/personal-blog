@@ -1,11 +1,21 @@
 import type { MetadataRoute } from "next";
-import { getSitemapData, getTags } from "@/lib/api";
+import { getCategories, getSitemapData, getTags } from "@/lib/api";
+import { SITE_URL } from "@/lib/metadata";
+
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const [res, tagsRes] = await Promise.all([getSitemapData(), getTags()]);
+  const baseUrl = SITE_URL;
+  const [res, tagsRes, categoriesRes] = await Promise.all([
+    getSitemapData(),
+    getTags(),
+    getCategories(),
+  ]);
   const entries = res.data ?? [];
   const tags = (tagsRes.data ?? []).filter((tag) => (tag.posts_count ?? 0) > 0);
+  const categories = (categoriesRes.data ?? []).filter(
+    (category) => (category.posts_count ?? 0) > 0,
+  );
 
   const postRoutes: MetadataRoute.Sitemap = entries.map((item) => ({
     url: `${baseUrl}/blog/${item.slug}`,
@@ -41,6 +51,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const categoryRoutes: MetadataRoute.Sitemap = categories.map((category) => ({
+    url: `${baseUrl}/category/${category.slug}`,
+    lastModified: category.updated_at ? new Date(category.updated_at) : new Date(),
+    changeFrequency: "weekly",
+    priority: 0.6,
+  }));
+
   const tagRoutes: MetadataRoute.Sitemap = tags.map((tag) => ({
     url: `${baseUrl}/tag/${tag.slug}`,
     lastModified: new Date(),
@@ -48,5 +65,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticRoutes, ...postRoutes, ...tagRoutes];
+  return [...staticRoutes, ...postRoutes, ...categoryRoutes, ...tagRoutes];
 }

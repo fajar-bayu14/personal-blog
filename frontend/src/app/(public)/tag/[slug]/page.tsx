@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPosts } from "@/lib/api";
+import { getPosts, getTags } from "@/lib/api";
+import { buildArchiveMetadata } from "@/lib/metadata";
 import { ArticleCard } from "@/components/public/article-card";
 import { Badge, Card, CardTitle } from "@/components/public/nb-ui";
 
@@ -10,11 +11,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  return {
-    title: `Tag: #${slug}`,
-    description: `Artikel dengan tag #${slug}`,
-    alternates: { canonical: `/tag/${slug}` },
-  };
+  const tagsRes = await getTags();
+  const tag = tagsRes.data?.find((item) => item.slug === slug);
+  const name = tag?.name?.trim() || slug;
+
+  return buildArchiveMetadata({
+    title: `Tag: #${name}`,
+    description: `Artikel dengan tag #${name}`,
+    path: `/tag/${slug}`,
+  });
 }
 
 export default async function TagArchivePage({
