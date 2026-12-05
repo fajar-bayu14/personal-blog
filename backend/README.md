@@ -53,7 +53,9 @@ The web server document root must point to `backend/public/`, never `backend/`. 
 | Table | Purpose |
 | :--- | :--- |
 | `blog_categories` | Category name, unique slug, description, timestamps |
-| `blog_posts` | Post content, unique slug, `draft`/`published` status, optional category and featured media, SEO fields, timestamps |
+| `blog_posts` | Post content, unique slug, `draft`/`published` status, optional category and featured media, tags, SEO fields, timestamps |
+| `blog_tags` | Tag name and unique slug |
+| `blog_post_tags` | Post/tag join with composite unique and tag index |
 | `blog_media` | Image metadata: unique filename, MIME type, size, dimensions, URL path, alt text, timestamps |
 | `blog_post_likes` | One row per post/visitor hash; unique composite key |
 | `blog_comments` | Moderated comments with pending/approved/spam status and hashed IP/UA |
@@ -157,7 +159,7 @@ Access tokens last 15 minutes by default. Refresh tokens are stored only as SHA-
 - Table prefix: `blog_`.
 - Every connection sets WAL, `synchronous=NORMAL`, foreign keys, `busy_timeout=5000`, `temp_store=MEMORY`, and `cache_size=-20000` via `app/Database/SQLite3/Connection.php`.
 
-`DBPrefix` applies to Query Builder and model table names, not raw SQL. Future FTS5 virtual and shadow tables must use explicit `blog_` names.
+`DBPrefix` applies to Query Builder and model table names, not raw SQL. Raw SQL must use explicit prefixed names; the FTS5 virtual table and triggers use `blog_posts_fts`.
 
 ## API
 
@@ -191,6 +193,8 @@ Available now:
 | `POST` | `/api/v1/posts/{slug}/comments` | Submit a pending comment; honeypot/rate/link checks |
 | `POST` | `/api/v1/posts/{slug}/view` | Counts a view once per IP per 30 minutes; returns `counted` and `views_count` |
 | `GET` | `/api/v1/categories` | Categories with published post counts |
+| `GET` | `/api/v1/tags` | Tags with published post counts |
+| `GET` | `/api/v1/posts?tag=slug` | Published posts filtered by tag |
 | `GET` | `/api/v1/settings` | Public site identity, SEO defaults, author, social links |
 | `GET` | `/api/v1/sitemap-data` | Published slugs and update times for the frontend sitemap |
 
@@ -206,6 +210,9 @@ Admin endpoints require a Bearer token:
 | `POST` | `/api/v1/admin/categories` | Create a category with a unique slug |
 | `PUT` | `/api/v1/admin/categories/{id}` | Update name/description; slug stays |
 | `DELETE` | `/api/v1/admin/categories/{id}` | Delete; posts lose the category |
+| `POST` | `/api/v1/admin/tags` | Create a tag with a unique slug |
+| `PUT` | `/api/v1/admin/tags/{id}` | Update tag name; slug stays |
+| `DELETE` | `/api/v1/admin/tags/{id}` | Delete tag and its post links |
 | `PUT` | `/api/v1/admin/settings` | Update whitelisted site settings |
 | `GET` | `/api/v1/admin/stats` | Dashboard totals and recent posts |
 | `GET` | `/api/v1/admin/comments` | Moderation list; `status` filter and pagination |
@@ -219,7 +226,7 @@ Admin endpoints require a Bearer token:
 
 Comments require a name, optional private email, and 3–2,000 characters. They start as `pending` and are visible only after approval. Defenses: hidden `website` honeypot, 3 attempts/10 minutes per IP hash, at most two links, and duplicate-content rejection for 10 minutes. Public lists expose approved comments only; emails and hashes never appear publicly. Admin moderation lives at `/admin/comments`.
 
-`q` on the public list uses escaped LIKE search on title, excerpt, and content. FTS5, tags, and scheduled publishing are not implemented yet.
+`q` uses SQLite FTS5 over post title, excerpt, and content (`App\Libraries\PostSearch`). Input is limited to 100 characters, split into up to 10 letter/number tokens, quoted, and joined with `AND`, so FTS operators and punctuation cannot break the query. Public search stays published-only; admin search keeps all matching statuses. Prefix/phrase matching, snippets, and scheduled publishing are not implemented. The FTS index and triggers live in migration `2026-12-06-000004_CreatePostsFts`; rollback drops the triggers and virtual table.
 
 ### Caching
 

@@ -124,6 +124,11 @@ export default async function ArticleDetailPage({
               <Badge variant="yellow">{post.category.name}</Badge>
             </Link>
           )}
+          {post.tags?.map((tag) => (
+            <Link key={tag.id} href={`/tag/${tag.slug}`}>
+              <Badge variant="outline">#{tag.name}</Badge>
+            </Link>
+          ))}
         </div>
 
         <h1 className="font-display text-3xl sm:text-5xl font-bold leading-tight">

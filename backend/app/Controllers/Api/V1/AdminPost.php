@@ -6,6 +6,7 @@ namespace App\Controllers\Api\V1;
 
 use App\Controllers\Api\BaseApiController;
 use App\Libraries\PostPresenter;
+use App\Libraries\PostSearch;
 use App\Libraries\RevalidationNotifier;
 use App\Libraries\SlugService;
 use App\Models\PostModel;
@@ -28,19 +29,24 @@ final class AdminPost extends BaseApiController
         $q = trim((string) ($this->request->getGet('q') ?? ''));
 
         if ($q !== '') {
-            $q       = mb_substr($q, 0, 100);
-            $escaped = db_connect()->escapeLikeString($q);
+            $ids = (new PostSearch())->ids($q);
 
-            $posts->groupStart()
-                ->like('title', $escaped, 'both', true)
-                ->orLike('excerpt', $escaped, 'both', true)
-                ->orLike('content_md', $escaped, 'both', true)
-                ->groupEnd();
+            if ($ids === []) {
+                return $this->success([], 'OK', [
+                    'page'        => $page,
+                    'per_page'    => $perPage,
+                    'total'       => 0,
+                    'total_pages' => 0,
+                ]);
+            }
+
+            $posts->whereIn('id', $ids);
         }
 
         $rows       = $posts->orderBy('updated_at', 'DESC')->orderBy('id', 'DESC')->paginate($perPage, 'default', $page);
         $categories = $this->categoriesFor($rows);
         $media      = $this->mediaFor($rows);
+        $tags       = $this->tagsFor($rows);
         $data       = [];
 
         foreach ($rows as $post) {
@@ -48,6 +54,7 @@ final class AdminPost extends BaseApiController
                 $post,
                 $categories[$post['category_id']] ?? null,
                 $media[$post['featured_media_id']] ?? null,
+                $tags[$post['id']] ?? [],
             );
         }
 
@@ -84,9 +91,22 @@ final class AdminPost extends BaseApiController
         $data         = $this->payload($input);
         $data['slug'] = (new SlugService())->unique('posts', $data['title'], 'post');
 
-        $id = model(PostModel::class)->insert($data);
+        $db = db_connect();
+        $db->transBegin();
 
-        if ($id === false) {
+        try {
+            $id = model(PostModel::class)->insert($data);
+
+            if ($id === false) {
+                throw new \RuntimeException('Unable to create the post.');
+            }
+
+            $this->syncTags((int) $id, $this->tagIds($input));
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Post create failed: {message}', ['message' => $e->getMessage()]);
+
             return $this->error('Unable to create the post', null, 500);
         }
 
@@ -104,14 +124,31 @@ final class AdminPost extends BaseApiController
             return $this->error('Post not found', null, 404);
         }
 
-        $input  = array_merge($post, $this->input());
-        $errors = $this->validatePayload($input);
+        $rawInput = $this->input();
+        $input    = array_merge($post, $rawInput);
+        $errors   = $this->validatePayload($input);
 
         if ($errors !== []) {
             return $this->error('Validation failed', $errors, 422);
         }
 
-        if (model(PostModel::class)->update($postId, $this->payload($input)) === false) {
+        $db = db_connect();
+        $db->transBegin();
+
+        try {
+            if (model(PostModel::class)->update($postId, $this->payload($input)) === false) {
+                throw new \RuntimeException('Unable to update the post.');
+            }
+
+            if (array_key_exists('tag_ids', $rawInput)) {
+                $this->syncTags($postId, $this->tagIds($rawInput));
+            }
+
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Post update failed: {message}', ['message' => $e->getMessage()]);
+
             return $this->error('Unable to update the post', null, 500);
         }
 
@@ -154,6 +191,22 @@ final class AdminPost extends BaseApiController
 
         if (! in_array($status, ['draft', 'published'], true)) {
             $errors['status'] = 'Status must be draft or published.';
+        }
+
+        if (array_key_exists('tag_ids', $input)) {
+            if (! is_array($input['tag_ids'])) {
+                $errors['tag_ids'] = 'Tags must be an array.';
+            } else {
+                $tagIds = array_values(array_unique(array_map('intval', $input['tag_ids'])));
+
+                if ($tagIds !== []) {
+                    $found = db_connect()->table('tags')->whereIn('id', $tagIds)->countAllResults();
+
+                    if ($found !== count($tagIds)) {
+                        $errors['tag_ids'] = 'One or more tags do not exist.';
+                    }
+                }
+            }
         }
 
         if (array_key_exists('category_id', $input)
@@ -235,6 +288,7 @@ final class AdminPost extends BaseApiController
             $post,
             $this->categoryFor($post['category_id']),
             $this->mediaFor([$post])[$post['featured_media_id']] ?? null,
+            $this->tagsFor([$post])[$post['id']] ?? [],
         );
     }
 
@@ -276,6 +330,93 @@ final class AdminPost extends BaseApiController
     private function exists(string $table, int $id): bool
     {
         return db_connect()->table($table)->where('id', $id)->countAllResults() > 0;
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     *
+     * @return list<int>
+     */
+    private function tagIds(array $input): array
+    {
+        if (! isset($input['tag_ids']) || ! is_array($input['tag_ids'])) {
+            return [];
+        }
+
+        return array_values(array_unique(array_map('intval', $input['tag_ids'])));
+    }
+
+    /**
+     * @param list<int> $tagIds
+     */
+    private function syncTags(int $postId, array $tagIds): void
+    {
+        $db = db_connect();
+        $db->table('post_tags')->where('post_id', $postId)->delete();
+
+        if ($tagIds === []) {
+            return;
+        }
+
+        $now  = date('Y-m-d H:i:s');
+        $rows = [];
+
+        foreach ($tagIds as $tagId) {
+            $rows[] = [
+                'post_id'    => $postId,
+                'tag_id'     => $tagId,
+                'created_at' => $now,
+            ];
+        }
+
+        if ($db->table('post_tags')->insertBatch($rows) === false) {
+            throw new \RuntimeException('Unable to save post tags.');
+        }
+    }
+
+    /**
+     * @param list<array<string, mixed>> $posts
+     *
+     * @return array<int, list<array<string, mixed>>>
+     */
+    private function tagsFor(array $posts): array
+    {
+        $postIds = array_values(array_unique(array_column($posts, 'id')));
+
+        if ($postIds === []) {
+            return [];
+        }
+
+        $links = db_connect()
+            ->table('post_tags')
+            ->select('post_id, tag_id')
+            ->whereIn('post_id', $postIds)
+            ->get()
+            ->getResultArray();
+
+        if ($links === []) {
+            return [];
+        }
+
+        $tagIds  = array_values(array_unique(array_column($links, 'tag_id')));
+        $tagRows = db_connect()
+            ->table('tags')
+            ->select('id, name, slug')
+            ->whereIn('id', $tagIds)
+            ->get()
+            ->getResultArray();
+        $tagMap = array_column($tagRows, null, 'id');
+        $result = [];
+
+        foreach ($links as $link) {
+            $tag = $tagMap[$link['tag_id']] ?? null;
+
+            if ($tag !== null) {
+                $result[(int) $link['post_id']][] = $tag;
+            }
+        }
+
+        return $result;
     }
 
     /**

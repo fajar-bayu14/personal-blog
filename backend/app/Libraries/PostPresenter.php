@@ -13,7 +13,7 @@ final class PostPresenter
      *
      * @return array<string, mixed>
      */
-    public static function summary(array $post, ?array $category, ?array $media): array
+    public static function summary(array $post, ?array $category, ?array $media, array $tags = []): array
     {
         return [
             'id'               => (int) $post['id'],
@@ -29,6 +29,7 @@ final class PostPresenter
             'created_at'       => $post['created_at'],
             'updated_at'       => $post['updated_at'],
             'category'         => self::category($category),
+            'tags'             => array_map(self::tag(...), $tags),
             'featured_media'   => self::media($media),
         ];
     }
@@ -40,9 +41,9 @@ final class PostPresenter
      *
      * @return array<string, mixed>
      */
-    public static function detail(array $post, ?array $category, ?array $media): array
+    public static function detail(array $post, ?array $category, ?array $media, array $tags = []): array
     {
-        return array_merge(self::summary($post, $category, $media), [
+        return array_merge(self::summary($post, $category, $media, $tags), [
             'content_md'       => $post['content_md'],
             'meta_title'       => $post['meta_title'],
             'meta_description' => $post['meta_description'],
@@ -59,9 +60,9 @@ final class PostPresenter
      *
      * @return array<string, mixed>
      */
-    public static function adminSummary(array $post, ?array $category, ?array $media): array
+    public static function adminSummary(array $post, ?array $category, ?array $media, array $tags = []): array
     {
-        return array_merge(self::summary($post, $category, $media), [
+        return array_merge(self::summary($post, $category, $media, $tags), [
             'status'            => $post['status'],
             'category_id'      => $post['category_id'] === null ? null : (int) $post['category_id'],
             'featured_media_id' => $post['featured_media_id'] === null ? null : (int) $post['featured_media_id'],
@@ -75,9 +76,9 @@ final class PostPresenter
      *
      * @return array<string, mixed>
      */
-    public static function adminDetail(array $post, ?array $category, ?array $media): array
+    public static function adminDetail(array $post, ?array $category, ?array $media, array $tags = []): array
     {
-        return array_merge(self::detail($post, $category, $media), [
+        return array_merge(self::detail($post, $category, $media, $tags), [
             'status'            => $post['status'],
             'category_id'      => $post['category_id'] === null ? null : (int) $post['category_id'],
             'featured_media_id' => $post['featured_media_id'] === null ? null : (int) $post['featured_media_id'],
@@ -95,6 +96,20 @@ final class PostPresenter
             'id'   => (int) $category['id'],
             'name' => $category['name'],
             'slug' => $category['slug'],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $tag
+     *
+     * @return array<string, mixed>
+     */
+    public static function tag(array $tag): array
+    {
+        return [
+            'id'   => (int) $tag['id'],
+            'name' => $tag['name'],
+            'slug' => $tag['slug'],
         ];
     }
 

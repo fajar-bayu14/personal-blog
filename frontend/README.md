@@ -53,10 +53,10 @@ Public blog reads call the backend without a token. Tokens are never exposed to 
 - `meta_title`, `meta_description`, `canonical_url`, and `og_image_url` auto-fill only while their field is untouched. "Regenerate SEO" rebuilds them from the current title, excerpt, content, slug, and first Markdown image.
 - The Image toolbar action opens Upload and URL tabs. Upload sends multipart data to `/api/proxy/admin/media`, stores the image through the backend, and inserts `![alt](/uploads/media/...)`. URL insertion accepts `http(s)` URLs or `/uploads/...`.
 - Uploaded media lives outside the webroot and is served through the backend media route; the frontend rewrites `/uploads/media/*` to it. Demo images keep using `/uploads/demo/*`.
-- There is no media picker yet. Use the Media Library page to browse/manage uploads.
+- Use **Pilih Media** in the editor to pick an existing upload or open the Media Library.
 - `/uploads/*` is rewritten to the backend, so seeded media renders from the frontend origin.
 
-Saving now uses the admin posts CRUD endpoints. The editor sends the selected `category_id`; the backend generates the slug and only accepts `draft`/`published`. Tags, FTS5 search, and scheduled publishing are not implemented yet.
+Saving now uses the admin posts CRUD endpoints. The editor sends the selected `category_id` and `tag_ids`; the backend generates the slug and only accepts `draft`/`published`. Public search uses FTS5 and tag archives are live; scheduled publishing is not implemented yet.
 
 ## Structure
 
@@ -65,7 +65,20 @@ Saving now uses the admin posts CRUD endpoints. The editor sends the selected `c
 - `src/app/api/auth/` — BFF login, logout, refresh, and current-user routes.
 - `src/app/api/proxy/` — authenticated proxy with refresh-and-retry.
 - `src/app/admin/comments` — comment moderation queue.
+- `src/app/(public)/tag/[slug]` — tag archive.
 - `src/components/public/like-button.tsx` — one-way like button.
 - `src/components/public/comments-section.tsx` — approved comments and submission form.
 - `src/lib/api.ts` — public API client and DTO fetch helpers.
 - `src/lib/auth-server.ts` — server-only cookie, refresh, and session helpers.
+
+## Browser E2E
+
+The Playwright suite lives in `e2e/` and uses a dedicated SQLite database, never `backend/writable/database/blog.db`:
+
+```bash
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+`playwright.config.ts` starts the backend on `127.0.0.1:8080` and the frontend on `localhost:3000`, runs `scripts/e2e-setup.sh`, then seeds `e2e@example.com` / `E2e-Password-2026!`. Override ports with `E2E_BACKEND_PORT` and `E2E_FRONTEND_PORT`; if you override them, build with matching `BACKEND_API_URL` and `NEXT_PUBLIC_SITE_URL`. Traces, screenshots, and videos are kept in `test-results/` on failure.

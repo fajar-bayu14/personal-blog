@@ -33,12 +33,12 @@ export async function POST(request: Request) {
     ? body.tags.filter((tag: unknown): tag is string => typeof tag === "string")
     : ["posts"];
   for (const tag of tags) {
-    revalidateTag(tag, "max");
+    revalidateTag(tag, { expire: 0 });
   }
 
   revalidatePath("/");
   if (typeof body?.slug === "string" && body.slug.length > 0) {
-    revalidatePath(`/blog/${body.slug}`);
+    revalidatePath(`/blog/${body.slug}`, "page");
   }
 
   return NextResponse.json({

@@ -6,6 +6,7 @@ namespace App\Controllers\Api\V1;
 
 use App\Controllers\Api\BaseApiController;
 use App\Libraries\PostPresenter;
+use App\Libraries\PostSearch;
 use App\Libraries\PostViewCounter;
 use App\Models\PostModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -42,6 +43,44 @@ final class Post extends BaseApiController
             $posts->where('category_id', (int) $category['id']);
         }
 
+        $tagSlug = trim((string) ($this->request->getGet('tag') ?? ''));
+
+        if ($tagSlug !== '') {
+            $tag = db_connect()
+                ->table('tags')
+                ->select('id')
+                ->where('slug', $tagSlug)
+                ->get()
+                ->getRowArray();
+
+            if ($tag === null) {
+                return $this->cachedSuccess([], 'OK', [
+                    'page'        => $page,
+                    'per_page'    => $perPage,
+                    'total'       => 0,
+                    'total_pages' => 0,
+                ], 60);
+            }
+
+            $postIds = db_connect()
+                ->table('post_tags')
+                ->select('post_id')
+                ->where('tag_id', (int) $tag['id'])
+                ->get()
+                ->getResultArray();
+
+            if ($postIds === []) {
+                return $this->cachedSuccess([], 'OK', [
+                    'page'        => $page,
+                    'per_page'    => $perPage,
+                    'total'       => 0,
+                    'total_pages' => 0,
+                ], 60);
+            }
+
+            $posts->whereIn('id', array_column($postIds, 'post_id'));
+        }
+
         if ((string) ($this->request->getGet('featured') ?? '') === '1') {
             $posts->where('is_featured', 1);
         }
@@ -49,19 +88,24 @@ final class Post extends BaseApiController
         $q = trim((string) ($this->request->getGet('q') ?? ''));
 
         if ($q !== '') {
-            $q       = mb_substr($q, 0, 100);
-            $escaped = db_connect()->escapeLikeString($q);
+            $ids = (new PostSearch())->ids($q);
 
-            $posts->groupStart()
-                ->like('title', $escaped, 'both', true)
-                ->orLike('excerpt', $escaped, 'both', true)
-                ->orLike('content_md', $escaped, 'both', true)
-                ->groupEnd();
+            if ($ids === []) {
+                return $this->cachedSuccess([], 'OK', [
+                    'page'        => $page,
+                    'per_page'    => $perPage,
+                    'total'       => 0,
+                    'total_pages' => 0,
+                ], 60);
+            }
+
+            $posts->whereIn('id', $ids);
         }
 
         $rows       = $posts->orderBy('published_at', 'DESC')->orderBy('id', 'DESC')->paginate($perPage, 'default', $page);
         $categories = $this->categoriesFor($rows);
         $media      = $this->mediaFor($rows);
+        $tags       = $this->tagsFor($rows);
         $data       = [];
 
         foreach ($rows as $post) {
@@ -69,6 +113,7 @@ final class Post extends BaseApiController
                 $post,
                 $categories[$post['category_id']] ?? null,
                 $media[$post['featured_media_id']] ?? null,
+                $tags[$post['id']] ?? [],
             );
         }
 
@@ -94,6 +139,7 @@ final class Post extends BaseApiController
             $post,
             $this->categoryFor($post['category_id']),
             $this->mediaFor([$post])[$post['featured_media_id']] ?? null,
+            $this->tagsFor([$post])[$post['id']] ?? [],
         ), 'OK', null, 60);
     }
 
@@ -126,6 +172,7 @@ final class Post extends BaseApiController
 
         $categories = $this->categoriesFor($rows);
         $media      = $this->mediaFor($rows);
+        $tags       = $this->tagsFor($rows);
         $data       = [];
 
         foreach ($rows as $row) {
@@ -133,6 +180,7 @@ final class Post extends BaseApiController
                 $row,
                 $categories[$row['category_id']] ?? null,
                 $media[$row['featured_media_id']] ?? null,
+                $tags[$row['id']] ?? [],
             );
         }
 
@@ -203,6 +251,51 @@ final class Post extends BaseApiController
             ->getResultArray();
 
         return array_column($rows, null, 'id');
+    }
+
+    /**
+     * @param list<array<string, mixed>> $posts
+     *
+     * @return array<int, list<array<string, mixed>>>
+     */
+    private function tagsFor(array $posts): array
+    {
+        $postIds = array_values(array_unique(array_column($posts, 'id')));
+
+        if ($postIds === []) {
+            return [];
+        }
+
+        $links = db_connect()
+            ->table('post_tags')
+            ->select('post_id, tag_id')
+            ->whereIn('post_id', $postIds)
+            ->get()
+            ->getResultArray();
+
+        if ($links === []) {
+            return [];
+        }
+
+        $tagIds = array_values(array_unique(array_column($links, 'tag_id')));
+        $tagRows = db_connect()
+            ->table('tags')
+            ->select('id, name, slug')
+            ->whereIn('id', $tagIds)
+            ->get()
+            ->getResultArray();
+        $tagMap = array_column($tagRows, null, 'id');
+        $result = [];
+
+        foreach ($links as $link) {
+            $tag = $tagMap[$link['tag_id']] ?? null;
+
+            if ($tag !== null) {
+                $result[(int) $link['post_id']][] = $tag;
+            }
+        }
+
+        return $result;
     }
 
     /**

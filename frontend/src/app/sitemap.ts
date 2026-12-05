@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getSitemapData } from "@/lib/api";
+import { getSitemapData, getTags } from "@/lib/api";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const res = await getSitemapData();
+  const [res, tagsRes] = await Promise.all([getSitemapData(), getTags()]);
   const entries = res.data ?? [];
+  const tags = (tagsRes.data ?? []).filter((tag) => (tag.posts_count ?? 0) > 0);
 
   const postRoutes: MetadataRoute.Sitemap = entries.map((item) => ({
     url: `${baseUrl}/blog/${item.slug}`,
@@ -40,5 +41,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  return [...staticRoutes, ...postRoutes];
+  const tagRoutes: MetadataRoute.Sitemap = tags.map((tag) => ({
+    url: `${baseUrl}/tag/${tag.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.5,
+  }));
+
+  return [...staticRoutes, ...postRoutes, ...tagRoutes];
 }

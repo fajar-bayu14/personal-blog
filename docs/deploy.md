@@ -158,11 +158,48 @@ curl -X POST https://example.com/api/revalidate \
 
 ## 8. Monitoring
 
-- Uptime check: `GET /api/v1/health` every minute.
-- Disk space on the host and backup volume.
-- Newest backup age; alert if older than 24–48 hours.
-- `backend/writable/logs/` for critical/error entries.
-- HTTP 5xx rate and login 429 rate.
+Run the executable check:
+
+```bash
+scripts/monitoring/check.sh
+```
+
+It checks the health endpoint, free disk space, newest backup age, and recent `CRITICAL`/`ERROR` log lines, printing one line per check and exiting non-zero on failure. Override defaults with `HEALTH_URL`, `DISK_PATH`, `DISK_MIN_PERCENT`, `BACKUP_DIR`, `BACKUP_MAX_AGE_HOURS`, and `LOG_FILE`.
+
+Cron example (every 5 minutes, alert through your own mail/webhook wrapper):
+
+```cron
+*/5 * * * * cd /srv/my-blog && HEALTH_URL=https://api.example.com/api/v1/health DISK_PATH=/ BACKUP_DIR=/srv/my-blog/backend/writable/backups LOG_FILE=/srv/my-blog/backend/writable/logs/log-$(date +\%F).log scripts/monitoring/check.sh >> /var/log/my-blog-monitor.log 2>&1
+```
+
+systemd timer example:
+
+```ini
+# /etc/systemd/system/my-blog-monitor.service
+[Unit]
+Description=my-blog monitoring check
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/my-blog
+Environment=HEALTH_URL=https://api.example.com/api/v1/health
+Environment=DISK_PATH=/
+Environment=BACKUP_DIR=/srv/my-blog/backend/writable/backups
+ExecStart=/srv/my-blog/scripts/monitoring/check.sh
+
+# /etc/systemd/system/my-blog-monitor.timer
+[Unit]
+Description=Run my-blog monitoring check every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
+```
+
+Also use an external uptime monitor (for example Uptime Kuma or a hosted HTTP check) against `GET /api/v1/health` every minute, and alert on HTTP 5xx or login 429 spikes. A local cron check cannot report a host that is fully down.
 
 ## 9. Rollback
 
@@ -178,5 +215,8 @@ curl -X POST https://example.com/api/revalidate \
 
 - Backend PHPUnit + Composer audit.
 - Frontend `npm ci`, lint, build, and npm production audit.
+- Browser E2E (`frontend/e2e`, Playwright) against an isolated SQLite database created by `scripts/e2e-setup.sh`. The job uploads `frontend/test-results` and `frontend/playwright-report` on failure.
+
+E2E defaults use backend `127.0.0.1:8080` and frontend `localhost:3000`; `E2E_BACKEND_PORT`/`E2E_FRONTEND_PORT` override them locally. The test admin is seeded as `e2e@example.com` / `E2e-Password-2026!` into `backend/writable/e2e/blog.db`, never the development database.
 
 Do not deploy a commit that has not passed CI.

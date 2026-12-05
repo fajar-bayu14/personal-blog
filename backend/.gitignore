@@ -73,6 +73,9 @@ Vagrantfile
 /writable/debugbar/*
 !/writable/debugbar/index.html
 
+# E2E test database
+/writable/e2e/*
+
 php_errors.log
 
 #-------------------------

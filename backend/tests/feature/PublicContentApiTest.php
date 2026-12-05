@@ -99,12 +99,12 @@ final class PublicContentApiTest extends CIUnitTestCase
         $this->assertSame('transformer-post', $body['data'][0]['slug']);
     }
 
-    public function testSearchTreatsWildcardsLiterally(): void
+    public function testSearchSplitsPunctuationIntoTokens(): void
     {
         $this->createPost('published', null, ['slug' => 'plain', 'title' => 'Plain title']);
         $this->createPost('published', null, ['slug' => 'percent', 'title' => '100% guide']);
 
-        $body = json_decode($this->get('api/v1/posts?q=%25')->getJSON(), true);
+        $body = json_decode($this->get('api/v1/posts?q=100%25')->getJSON(), true);
 
         $this->assertCount(1, $body['data']);
         $this->assertSame('percent', $body['data'][0]['slug']);

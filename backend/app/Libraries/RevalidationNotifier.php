@@ -11,8 +11,9 @@ final class RevalidationNotifier
 
     public function __construct(?string $url = null, ?string $secret = null)
     {
-        $this->url    = $url ?? (string) env('FRONTEND_REVALIDATE_URL', '');
-        $this->secret = $secret ?? (string) env('REVALIDATE_SECRET', '');
+        // Real environment overrides .env so deployments and test harnesses can redirect the webhook.
+        $this->url    = $url ?? (string) (getenv('FRONTEND_REVALIDATE_URL') ?: env('FRONTEND_REVALIDATE_URL', ''));
+        $this->secret = $secret ?? (string) (getenv('REVALIDATE_SECRET') ?: env('REVALIDATE_SECRET', ''));
     }
 
     /**

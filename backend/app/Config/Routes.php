@@ -13,6 +13,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1'], static funct
     $routes->get('posts/(:segment)/related', 'Post::related/$1');
     $routes->get('posts/(:segment)', 'Post::show/$1');
     $routes->get('categories', 'Category::index');
+    $routes->get('tags', 'Tag::index');
     $routes->get('settings', 'Setting::index');
     $routes->get('sitemap-data', 'Sitemap::index');
     $routes->post('auth/login', 'Auth::login');
@@ -31,6 +32,9 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api\V1'], static funct
     $routes->post('admin/categories', 'AdminCategory::create', ['filter' => 'auth']);
     $routes->put('admin/categories/(:segment)', 'AdminCategory::update/$1', ['filter' => 'auth']);
     $routes->delete('admin/categories/(:segment)', 'AdminCategory::delete/$1', ['filter' => 'auth']);
+    $routes->post('admin/tags', 'AdminTag::create', ['filter' => 'auth']);
+    $routes->put('admin/tags/(:segment)', 'AdminTag::update/$1', ['filter' => 'auth']);
+    $routes->delete('admin/tags/(:segment)', 'AdminTag::delete/$1', ['filter' => 'auth']);
     $routes->put('admin/settings', 'AdminSetting::update', ['filter' => 'auth']);
     $routes->get('admin/stats', 'AdminStats::index', ['filter' => 'auth']);
     $routes->get('admin/comments', 'AdminComment::index', ['filter' => 'auth']);

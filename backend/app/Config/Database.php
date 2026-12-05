@@ -189,6 +189,12 @@ class Database extends Config
     {
         parent::__construct();
 
+        $e2eDatabase = getenv('E2E_DATABASE');
+
+        if (is_string($e2eDatabase) && $e2eDatabase !== '') {
+            $this->default['database'] = $e2eDatabase;
+        }
+
         // Resolve relative SQLite paths from writable/ and make sure the directory exists.
         $path = $this->default['database'];
         if ($path !== ':memory:' && ! str_starts_with($path, DIRECTORY_SEPARATOR)) {

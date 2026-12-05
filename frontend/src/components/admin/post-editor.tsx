@@ -14,12 +14,13 @@ import {
   Eye,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { Category, Media, Post, PostStatus } from "@/types/api";
+import type { Category, Media, Post, PostStatus, Tag } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/components/ui/badge";
 import { ImageInsertDialog } from "@/components/admin/image-insert-dialog";
 import { FeaturedMediaPicker } from "@/components/admin/featured-media-picker";
 import {
@@ -75,6 +76,10 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
     initialPost?.category_id ? String(initialPost.category_id) : "none"
   );
   const [categories, setCategories] = React.useState<Category[]>([]);
+  const [tags, setTags] = React.useState<Tag[]>([]);
+  const [tagIds, setTagIds] = React.useState<number[]>(
+    initialPost?.tags?.map((tag) => tag.id) ?? []
+  );
   const [featuredMediaId, setFeaturedMediaId] = React.useState<number | null>(
     initialPost?.featured_media_id ?? null
   );
@@ -115,6 +120,15 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
       .then((json) => {
         if (active && json?.success && Array.isArray(json.data)) {
           setCategories(json.data);
+        }
+      })
+      .catch(() => null);
+
+    fetch("/api/proxy/tags")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((json) => {
+        if (active && json?.success && Array.isArray(json.data)) {
+          setTags(json.data);
         }
       })
       .catch(() => null);
@@ -253,6 +267,7 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
       status: targetStatus ?? status,
       is_featured: isFeatured,
       category_id: categoryId === "none" ? null : Number(categoryId),
+      tag_ids: tagIds,
       featured_media_id: featuredMediaId,
       meta_title: metaTitle || null,
       meta_description: metaDescription || null,
@@ -407,6 +422,39 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
                       >
                         Hapus
                       </Button>
+                    )}
+                  </div>
+                </Field>
+
+                <Field>
+                  <FieldLabel>Tags</FieldLabel>
+                  <div className="flex flex-wrap gap-2">
+                    {tags.length === 0 ? (
+                      <p className="font-mono text-xs text-muted-foreground">
+                        Belum ada tag. Tambahkan dari menu Tags.
+                      </p>
+                    ) : (
+                      tags.map((tag) => {
+                        const selected = tagIds.includes(tag.id);
+
+                        return (
+                          <button
+                            key={tag.id}
+                            type="button"
+                            onClick={() =>
+                              setTagIds((current) =>
+                                selected
+                                  ? current.filter((id) => id !== tag.id)
+                                  : [...current, tag.id]
+                              )
+                            }
+                          >
+                            <Badge variant={selected ? "default" : "outline"}>
+                              #{tag.name}
+                            </Badge>
+                          </button>
+                        );
+                      })
                     )}
                   </div>
                 </Field>

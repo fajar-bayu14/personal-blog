@@ -36,6 +36,11 @@ export function ArticleCard({
                   {post.category.name}
                 </Badge>
               )}
+              {post.tags?.slice(0, 2).map((tag) => (
+                <Badge key={tag.id} variant="outline">
+                  #{tag.name}
+                </Badge>
+              ))}
               <span className="inline-flex items-center gap-1 font-mono text-xs font-medium opacity-80">
                 <Clock className="h-3.5 w-3.5" />
                 {post.reading_time_min} min read
