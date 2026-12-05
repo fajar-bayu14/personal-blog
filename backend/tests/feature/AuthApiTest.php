@@ -17,16 +17,20 @@ final class AuthApiTest extends CIUnitTestCase
     protected $refresh     = true;
     protected $namespace   = 'App';
 
+    private string $email;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->email = 'admin-' . bin2hex(random_bytes(4)) . '@example.com';
 
         $_ENV['JWT_SECRET']      = str_repeat('a', 40);
         $_ENV['JWT_ISSUER']      = 'test-issuer';
         $_ENV['JWT_AUDIENCE']    = 'test-audience';
         $_ENV['JWT_ACCESS_TTL']  = '900';
         $_ENV['JWT_REFRESH_TTL'] = '604800';
-        $_ENV['ADMIN_EMAIL']     = 'admin@example.com';
+        $_ENV['ADMIN_EMAIL']     = $this->email;
         $_ENV['ADMIN_PASSWORD']  = 'secret-password';
         $_ENV['ADMIN_NAME']      = 'Admin';
 
@@ -47,7 +51,7 @@ final class AuthApiTest extends CIUnitTestCase
         $this->assertNotEmpty($body['data']['refresh_token']);
         $this->assertSame('Bearer', $body['data']['token_type']);
         $this->assertSame(900, $body['data']['expires_in']);
-        $this->assertSame('admin@example.com', $body['data']['user']['email']);
+        $this->assertSame($this->email, $body['data']['user']['email']);
         $this->assertArrayNotHasKey('password_hash', $body['data']['user']);
         $this->assertStringNotContainsString('password_hash', $result->getJSON());
     }
@@ -55,7 +59,7 @@ final class AuthApiTest extends CIUnitTestCase
     public function testWrongPasswordReturns401(): void
     {
         $result = $this->withBodyFormat('json')->post('api/v1/auth/login', [
-            'email'    => 'admin@example.com',
+            'email'    => $this->email,
             'password' => 'wrong-password',
         ]);
 
@@ -82,7 +86,7 @@ final class AuthApiTest extends CIUnitTestCase
         $authorized->assertStatus(200);
 
         $body = json_decode($authorized->getJSON(), true);
-        $this->assertSame('admin@example.com', $body['data']['email']);
+        $this->assertSame($this->email, $body['data']['email']);
     }
 
     public function testRefreshRotatesAndRejectsReusedToken(): void
@@ -150,7 +154,7 @@ final class AuthApiTest extends CIUnitTestCase
     private function login()
     {
         return $this->withBodyFormat('json')->post('api/v1/auth/login', [
-            'email'    => 'admin@example.com',
+            'email'    => $this->email,
             'password' => 'secret-password',
         ]);
     }

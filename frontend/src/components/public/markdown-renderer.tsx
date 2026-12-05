@@ -41,6 +41,15 @@ export function MarkdownRenderer({ content }: { content: string }) {
               </h3>
             );
           },
+          img: ({ src, alt }) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={typeof src === "string" ? src : undefined}
+              alt={alt ?? ""}
+              loading="lazy"
+              className="my-6 h-auto w-full max-w-full border-[3px] border-[var(--nb-border)] bg-[var(--nb-surface)] object-contain shadow-[4px_4px_0_var(--nb-shadow)]"
+            />
+          ),
         }}
       >
         {content}

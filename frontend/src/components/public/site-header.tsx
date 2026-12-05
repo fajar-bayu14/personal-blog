@@ -37,12 +37,6 @@ export function SiteHeader({ siteName = "MY BLOG" }: { siteName?: string }) {
           >
             Articles
           </Link>
-          <Link
-            href="/search"
-            className="hover:bg-[var(--nb-yellow)] hover:text-black px-2 py-1 transition-colors"
-          >
-            Search
-          </Link>
         </nav>
 
         <div className="flex items-center gap-2.5">

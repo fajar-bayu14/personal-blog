@@ -55,6 +55,9 @@ The web server document root must point to `backend/public/`, never `backend/`. 
 | `blog_categories` | Category name, unique slug, description, timestamps |
 | `blog_posts` | Post content, unique slug, `draft`/`published` status, optional category and featured media, SEO fields, timestamps |
 | `blog_media` | Image metadata: unique filename, MIME type, size, dimensions, URL path, alt text, timestamps |
+| `blog_post_likes` | One row per post/visitor hash; unique composite key |
+| `blog_comments` | Moderated comments with pending/approved/spam status and hashed IP/UA |
+| `blog_settings` | Site identity, SEO defaults, author profile, social links |
 | `blog_migrations` | Migration bookkeeping |
 
 Posts reference categories with `ON DELETE SET NULL`. Deleting a media row nulls `posts.featured_media_id` through a database trigger. Public feed and category-archive indexes are created by the posts migration.
@@ -76,6 +79,21 @@ The seeder creates the `Artificial Intelligence` (`ai`) category and five publis
 
 Images come from Unsplash under the Unsplash License and are development assets. `public/uploads/demo/` is not tracked in git; rerun the seeder to regenerate it.
 
+## Media uploads
+
+Authenticated uploads are stored outside the webroot in `writable/uploads/media/` and served only through the validated media route.
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/admin/media` | Upload one image; field `file`, optional `alt_text` |
+| `GET` | `/api/v1/admin/media` | Paginated media list |
+| `DELETE` | `/api/v1/admin/media/{id}` | Remove the file and row |
+| `GET` | `/api/v1/media/{filename}` | Public WebP delivery |
+
+Upload rules: JPEG/PNG/WebP only, maximum 5 MB, maximum 5000 px per side and 25 megapixels, 20 attempts/minute per user+IP. Every accepted image is re-encoded to WebP (quality 82), EXIF is dropped, and the random filename is a 32-hex name plus `.webp`. SVG and GIF are rejected. Served files use `nosniff`, an explicit `image/webp` type, and immutable caching.
+
+Stored `url_path` values look like `/uploads/media/<32hex>.webp`. The frontend rewrites that prefix to this media route. Deleting media nulls `featured_media_id`, but image URLs already written in `content_md` remain broken; review articles before deleting used media.
+
 ## Authentication
 
 Public post reads and the view endpoint stay anonymous. Admin and future write routes require a Bearer JWT access token.
@@ -88,6 +106,7 @@ JWT_ISSUER = my-blog-api
 JWT_AUDIENCE = my-blog-frontend
 JWT_ACCESS_TTL = 900
 JWT_REFRESH_TTL = 604800
+FEEDBACK_SECRET = <at least 32 random characters, or falls back to JWT_SECRET>
 
 ADMIN_NAME = Admin
 ADMIN_EMAIL = admin@example.com
@@ -143,8 +162,42 @@ Available now:
 | `POST` | `/api/v1/auth/refresh` | Rotate the refresh token |
 | `GET` | `/api/v1/auth/me` | Current user; requires a Bearer access token |
 | `POST` | `/api/v1/auth/logout` | Revoke a refresh token |
-| `GET` | `/api/v1/posts` | Published posts, newest first. Query: `page`, `per_page` (max 50), `category` (slug), `featured=1` |
+| `GET` | `/api/v1/posts` | Published posts, newest first. Query: `page`, `per_page` (max 50), `category` (slug), `featured=1`, `q` |
 | `GET` | `/api/v1/posts/{slug}` | Published post detail with content, category, `featured_media`, and SEO fields |
+| `GET` | `/api/v1/posts/{slug}/related` | Up to 3 published peers in the same category |
+| `POST` | `/api/v1/posts/{slug}/like` | One-way like; one per hashed visitor, 20/min per IP |
+| `GET` | `/api/v1/posts/{slug}/comments` | Approved comments, oldest first, paginated |
+| `POST` | `/api/v1/posts/{slug}/comments` | Submit a pending comment; honeypot/rate/link checks |
 | `POST` | `/api/v1/posts/{slug}/view` | Counts a view once per IP per 30 minutes; returns `counted` and `views_count` |
+| `GET` | `/api/v1/categories` | Categories with published post counts |
+| `GET` | `/api/v1/settings` | Public site identity, SEO defaults, author, social links |
+| `GET` | `/api/v1/sitemap-data` | Published slugs and update times for the frontend sitemap |
+
+Admin endpoints require a Bearer token:
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/admin/posts` | All statuses; `status`, `q`, pagination |
+| `POST` | `/api/v1/admin/posts` | Create; slug generated from title |
+| `GET` | `/api/v1/admin/posts/{id}` | Post detail for the editor |
+| `PUT` | `/api/v1/admin/posts/{id}` | Update; slug stays unchanged |
+| `DELETE` | `/api/v1/admin/posts/{id}` | Delete a post |
+| `POST` | `/api/v1/admin/categories` | Create a category with a unique slug |
+| `PUT` | `/api/v1/admin/categories/{id}` | Update name/description; slug stays |
+| `DELETE` | `/api/v1/admin/categories/{id}` | Delete; posts lose the category |
+| `PUT` | `/api/v1/admin/settings` | Update whitelisted site settings |
+| `GET` | `/api/v1/admin/stats` | Dashboard totals and recent posts |
+| `GET` | `/api/v1/admin/comments` | Moderation list; `status` filter and pagination |
+| `PUT` | `/api/v1/admin/comments/{id}/approve` | Approve and increment approved count once |
+| `PUT` | `/api/v1/admin/comments/{id}/spam` | Mark spam and decrement if previously approved |
+| `DELETE` | `/api/v1/admin/comments/{id}` | Delete and decrement if previously approved |
+
+### Post feedback
+
+`posts.likes_count` and `posts.comments_count` are denormalized so feeds and details need no aggregate joins. Likes are one-way and anonymous: the visitor key is an HMAC of IP + user agent using `FEEDBACK_SECRET`; raw IPs are never stored. Like requests are limited to 20/min per IP.
+
+Comments require a name, optional private email, and 3–2,000 characters. They start as `pending` and are visible only after approval. Defenses: hidden `website` honeypot, 3 attempts/10 minutes per IP hash, at most two links, and duplicate-content rejection for 10 minutes. Public lists expose approved comments only; emails and hashes never appear publicly. Admin moderation lives at `/admin/comments`.
+
+`q` on the public list uses escaped LIKE search on title, excerpt, and content. FTS5, tags, and scheduled publishing are not implemented yet.
 
 Drafts and unknown slugs return `404` JSON. The list response includes pagination metadata in `meta`. Post list and detail responses include `featured_media` (`null` when no image is linked).

@@ -7,8 +7,15 @@ import type { SiteSettings } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default function AdminSettingsPage() {
   const [form, setForm] = React.useState<SiteSettings>({
@@ -57,117 +64,150 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Site &amp; SEO Settings</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          Site &amp; SEO Settings
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Konfigurasi identitas situs, metadata SEO default, dan profil penulis.
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
+      <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Identitas Blog &amp; Metadata Default</CardTitle>
+            <CardDescription>
+              Informasi ini tampil di halaman utama dan metadata OpenGraph default.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="site-name">Site Name</Label>
-              <Input
-                id="site-name"
-                value={form.site_name}
-                onChange={(e) => setForm({ ...form, site_name: e.target.value })}
-              />
-            </div>
+          <CardContent>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="site-name">Site Name</FieldLabel>
+                <Input
+                  id="site-name"
+                  value={form.site_name}
+                  onChange={(e) =>
+                    setForm({ ...form, site_name: e.target.value })
+                  }
+                />
+              </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="site-tagline">Tagline</Label>
-              <Input
-                id="site-tagline"
-                value={form.site_tagline}
-                onChange={(e) => setForm({ ...form, site_tagline: e.target.value })}
-              />
-            </div>
+              <Field>
+                <FieldLabel htmlFor="site-tagline">Tagline</FieldLabel>
+                <Input
+                  id="site-tagline"
+                  value={form.site_tagline}
+                  onChange={(e) =>
+                    setForm({ ...form, site_tagline: e.target.value })
+                  }
+                />
+              </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="site-desc">Default Meta Description</Label>
-              <Textarea
-                id="site-desc"
-                value={form.site_description}
-                onChange={(e) =>
-                  setForm({ ...form, site_description: e.target.value })
-                }
-              />
-            </div>
+              <Field>
+                <FieldLabel htmlFor="site-desc">
+                  Default Meta Description
+                </FieldLabel>
+                <Textarea
+                  id="site-desc"
+                  value={form.site_description}
+                  onChange={(e) =>
+                    setForm({ ...form, site_description: e.target.value })
+                  }
+                />
+              </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="og-img">Default OG Image URL</Label>
-              <Input
-                id="og-img"
-                value={form.default_og_image ?? ""}
-                onChange={(e) =>
-                  setForm({ ...form, default_og_image: e.target.value })
-                }
-              />
-            </div>
+              <Field>
+                <FieldLabel htmlFor="og-img">Default OG Image URL</FieldLabel>
+                <Input
+                  id="og-img"
+                  value={form.default_og_image ?? ""}
+                  onChange={(e) =>
+                    setForm({ ...form, default_og_image: e.target.value })
+                  }
+                />
+              </Field>
+            </FieldGroup>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
             <CardTitle>Author Profile &amp; Social Links</CardTitle>
+            <CardDescription>
+              Ditampilkan pada bagian intro penulis di Homepage.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="author-name">Author Name</Label>
-              <Input
-                id="author-name"
-                value={form.author_name ?? ""}
-                onChange={(e) => setForm({ ...form, author_name: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="author-bio">Author Bio</Label>
-              <Textarea
-                id="author-bio"
-                value={form.author_bio ?? ""}
-                onChange={(e) => setForm({ ...form, author_bio: e.target.value })}
-              />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-2">
-                <Label htmlFor="gh">GitHub URL</Label>
+          <CardContent>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="author-name">Author Name</FieldLabel>
                 <Input
-                  id="gh"
-                  value={form.social_github ?? ""}
+                  id="author-name"
+                  value={form.author_name ?? ""}
                   onChange={(e) =>
-                    setForm({ ...form, social_github: e.target.value })
+                    setForm({ ...form, author_name: e.target.value })
                   }
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="tw">Twitter/X URL</Label>
-                <Input
-                  id="tw"
-                  value={form.social_twitter ?? ""}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="author-bio">Author Bio</FieldLabel>
+                <Textarea
+                  id="author-bio"
+                  value={form.author_bio ?? ""}
                   onChange={(e) =>
-                    setForm({ ...form, social_twitter: e.target.value })
+                    setForm({ ...form, author_bio: e.target.value })
                   }
                 />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field>
+                  <FieldLabel htmlFor="gh">GitHub URL</FieldLabel>
+                  <Input
+                    id="gh"
+                    value={form.social_github ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, social_github: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="tw">Twitter/X URL</FieldLabel>
+                  <Input
+                    id="tw"
+                    value={form.social_twitter ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, social_twitter: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="li">LinkedIn URL</FieldLabel>
+                  <Input
+                    id="li"
+                    value={form.social_linkedin ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, social_linkedin: e.target.value })
+                    }
+                  />
+                </Field>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="li">LinkedIn URL</Label>
-                <Input
-                  id="li"
-                  value={form.social_linkedin ?? ""}
-                  onChange={(e) =>
-                    setForm({ ...form, social_linkedin: e.target.value })
-                  }
-                />
-              </div>
-            </div>
+            </FieldGroup>
           </CardContent>
         </Card>
 
-        <Button type="submit" disabled={saving}>
-          <Save className="h-4 w-4" />
-          {saving ? "Menyimpan..." : "Simpan Pengaturan"}
-        </Button>
+        <div>
+          <Button type="submit" disabled={saving}>
+            {saving ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <Save data-icon="inline-start" />
+            )}
+            {saving ? "Menyimpan..." : "Simpan Pengaturan"}
+          </Button>
+        </div>
       </form>
     </div>
   );

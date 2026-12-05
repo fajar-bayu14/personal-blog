@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1;
 
 use App\Controllers\Api\BaseApiController;
+use App\Libraries\PostPresenter;
 use App\Libraries\PostViewCounter;
 use App\Models\PostModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -45,13 +46,26 @@ final class Post extends BaseApiController
             $posts->where('is_featured', 1);
         }
 
+        $q = trim((string) ($this->request->getGet('q') ?? ''));
+
+        if ($q !== '') {
+            $q       = mb_substr($q, 0, 100);
+            $escaped = db_connect()->escapeLikeString($q);
+
+            $posts->groupStart()
+                ->like('title', $escaped, 'both', true)
+                ->orLike('excerpt', $escaped, 'both', true)
+                ->orLike('content_md', $escaped, 'both', true)
+                ->groupEnd();
+        }
+
         $rows       = $posts->orderBy('published_at', 'DESC')->orderBy('id', 'DESC')->paginate($perPage, 'default', $page);
         $categories = $this->categoriesFor($rows);
         $media      = $this->mediaFor($rows);
         $data       = [];
 
         foreach ($rows as $post) {
-            $data[] = $this->summary(
+            $data[] = PostPresenter::summary(
                 $post,
                 $categories[$post['category_id']] ?? null,
                 $media[$post['featured_media_id']] ?? null,
@@ -76,11 +90,53 @@ final class Post extends BaseApiController
             return $this->error('Post not found', null, 404);
         }
 
-        return $this->success($this->detail(
+        return $this->success(PostPresenter::detail(
             $post,
             $this->categoryFor($post['category_id']),
             $this->mediaFor([$post])[$post['featured_media_id']] ?? null,
         ));
+    }
+
+    public function related(string $slug): ResponseInterface
+    {
+        $posts = model(PostModel::class);
+        $post  = $posts->findPublishedBySlug($slug);
+
+        if ($post === null) {
+            return $this->error('Post not found', null, 404);
+        }
+
+        $query = model(PostModel::class)->published()->where('id !=', $post['id']);
+
+        if ($post['category_id'] !== null) {
+            $query->where('category_id', $post['category_id']);
+        }
+
+        $rows = $query->orderBy('published_at', 'DESC')->orderBy('id', 'DESC')->limit(3)->findAll();
+
+        if ($rows === [] && $post['category_id'] !== null) {
+            $rows = model(PostModel::class)
+                ->published()
+                ->where('id !=', $post['id'])
+                ->orderBy('published_at', 'DESC')
+                ->orderBy('id', 'DESC')
+                ->limit(3)
+                ->findAll();
+        }
+
+        $categories = $this->categoriesFor($rows);
+        $media      = $this->mediaFor($rows);
+        $data       = [];
+
+        foreach ($rows as $row) {
+            $data[] = PostPresenter::summary(
+                $row,
+                $categories[$row['category_id']] ?? null,
+                $media[$row['featured_media_id']] ?? null,
+            );
+        }
+
+        return $this->success($data);
     }
 
     public function view(string $slug): ResponseInterface
@@ -166,62 +222,4 @@ final class Post extends BaseApiController
             ->getRowArray();
     }
 
-    /**
-     * @param array<string, mixed>      $post
-     * @param array<string, mixed>|null $category
-     * @param array<string, mixed>|null $media
-     *
-     * @return array<string, mixed>
-     */
-    private function summary(array $post, ?array $category, ?array $media): array
-    {
-        return [
-            'id'               => (int) $post['id'],
-            'title'            => $post['title'],
-            'slug'             => $post['slug'],
-            'excerpt'          => $post['excerpt'],
-            'is_featured'      => (bool) $post['is_featured'],
-            'reading_time_min' => (int) $post['reading_time_min'],
-            'views_count'      => (int) $post['views_count'],
-            'published_at'     => $post['published_at'],
-            'created_at'       => $post['created_at'],
-            'updated_at'       => $post['updated_at'],
-            'category'         => $category === null ? null : [
-                'id'   => (int) $category['id'],
-                'name' => $category['name'],
-                'slug' => $category['slug'],
-            ],
-            'featured_media' => $media === null ? null : [
-                'id'            => (int) $media['id'],
-                'filename'      => $media['filename'],
-                'original_name' => $media['original_name'],
-                'mime_type'     => $media['mime_type'],
-                'size_bytes'    => (int) $media['size_bytes'],
-                'width'         => (int) $media['width'],
-                'height'        => (int) $media['height'],
-                'url_path'      => $media['url_path'],
-                'alt_text'      => $media['alt_text'],
-                'created_at'    => $media['created_at'],
-            ],
-        ];
-    }
-
-    /**
-     * @param array<string, mixed>      $post
-     * @param array<string, mixed>|null $category
-     * @param array<string, mixed>|null $media
-     *
-     * @return array<string, mixed>
-     */
-    private function detail(array $post, ?array $category, ?array $media): array
-    {
-        return array_merge($this->summary($post, $category, $media), [
-            'content_md'       => $post['content_md'],
-            'meta_title'       => $post['meta_title'],
-            'meta_description' => $post['meta_description'],
-            'canonical_url'    => $post['canonical_url'],
-            'og_image_url'     => $post['og_image_url'],
-            'noindex'          => (bool) $post['noindex'],
-        ]);
-    }
 }

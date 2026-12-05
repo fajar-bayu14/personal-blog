@@ -10,7 +10,7 @@ import type {
 export const BACKEND_URL =
   process.env.BACKEND_API_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8080";
+  "http://127.0.0.1:8080";
 
 export interface FetchResult<T> {
   ok: boolean;
@@ -30,6 +30,7 @@ export async function apiFetch<T>(
 
   try {
     const res = await fetch(url, {
+      cache: "no-store",
       ...init,
       headers: {
         Accept: "application/json",
@@ -89,42 +90,42 @@ export async function getPosts(query: PostsQuery = {}) {
 
   const qs = params.toString();
   return apiFetch<Post[]>(`/posts${qs ? `?${qs}` : ""}`, {
-    next: { revalidate: 60, tags: ["posts"] },
+    cache: "no-store",
   });
 }
 
 export async function getPostBySlug(slug: string) {
   return apiFetch<Post>(`/posts/${encodeURIComponent(slug)}`, {
-    next: { revalidate: 60, tags: ["posts", `post:${slug}`] },
+    cache: "no-store",
   });
 }
 
 export async function getRelatedPosts(slug: string) {
   return apiFetch<Post[]>(`/posts/${encodeURIComponent(slug)}/related`, {
-    next: { revalidate: 120, tags: ["posts"] },
+    cache: "no-store",
   });
 }
 
 export async function getCategories() {
   return apiFetch<Category[]>("/categories", {
-    next: { revalidate: 300, tags: ["categories"] },
+    cache: "no-store",
   });
 }
 
 export async function getTags() {
   return apiFetch<Tag[]>("/tags", {
-    next: { revalidate: 300, tags: ["tags"] },
+    cache: "no-store",
   });
 }
 
 export async function getSiteSettings() {
   return apiFetch<SiteSettings>("/settings", {
-    next: { revalidate: 300, tags: ["settings"] },
+    cache: "no-store",
   });
 }
 
 export async function getSitemapData() {
   return apiFetch<SitemapEntry[]>("/sitemap-data", {
-    next: { revalidate: 300, tags: ["posts"] },
+    cache: "no-store",
   });
 }

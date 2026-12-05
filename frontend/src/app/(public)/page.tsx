@@ -5,6 +5,25 @@ import { getDummyPostsWithCategories } from "@/lib/dummy-posts";
 import { HomepageFeed } from "@/components/public/homepage-feed";
 import { Badge, Button, Card, CardTitle, Input } from "@/components/public/nb-ui";
 
+import type { Category, Post } from "@/types/api";
+
+function deriveCategoriesFromPosts(posts: Post[]): Category[] {
+  const map = new Map<number, Category>();
+  for (const post of posts) {
+    if (!post.category) continue;
+    const existing = map.get(post.category.id);
+    if (existing) {
+      existing.posts_count = (existing.posts_count ?? 0) + 1;
+    } else {
+      map.set(post.category.id, {
+        ...post.category,
+        posts_count: 1,
+      });
+    }
+  }
+  return Array.from(map.values());
+}
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -19,7 +38,7 @@ export default async function HomePage({
     getSiteSettings(),
   ]);
 
-  const isUsingDummy = postsRes.offline || !postsRes.ok;
+  const isUsingDummy = postsRes.offline;
   const dummy = isUsingDummy ? getDummyPostsWithCategories() : null;
 
   const posts = isUsingDummy ? dummy!.posts : (postsRes.data ?? []);
@@ -28,7 +47,7 @@ export default async function HomePage({
       ? categoriesRes.data
       : isUsingDummy
         ? dummy!.categories
-        : [];
+        : deriveCategoriesFromPosts(posts);
   const settings = settingsRes.data;
 
   return (

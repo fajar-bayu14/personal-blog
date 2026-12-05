@@ -6,15 +6,16 @@ import { Calendar, Clock, ArrowLeft } from "lucide-react";
 import { getPostBySlug } from "@/lib/api";
 import { Badge } from "@/components/public/nb-ui";
 import { MarkdownRenderer } from "@/components/public/markdown-renderer";
-import {
-  TableOfContents,
-  extractHeadings,
-} from "@/components/public/table-of-contents";
+import { TableOfContents } from "@/components/public/table-of-contents";
+import { ReadingProgressBar } from "@/components/public/reading-progress";
+import { extractHeadings } from "@/lib/toc";
 import {
   RelatedPosts,
   RelatedPostsSkeleton,
 } from "@/components/public/related-posts";
 import { ViewCounter } from "@/components/public/view-counter";
+import { LikeButton } from "@/components/public/like-button";
+import { CommentsSection } from "@/components/public/comments-section";
 
 export async function generateMetadata({
   params,
@@ -99,6 +100,7 @@ export default async function ArticleDetailPage({
 
   return (
     <article>
+      <ReadingProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -152,6 +154,10 @@ export default async function ArticleDetailPage({
             {post.reading_time_min} min read
           </span>
           <ViewCounter slug={post.slug} initialViews={post.views_count} />
+          <LikeButton
+            slug={post.slug}
+            initialLikes={post.likes_count ?? 0}
+          />
         </div>
       </header>
 
@@ -162,6 +168,8 @@ export default async function ArticleDetailPage({
           <MarkdownRenderer content={post.content_md ?? ""} />
         </div>
       </div>
+
+      <CommentsSection slug={post.slug} />
 
       {/* Non-blocking Related Posts */}
       <Suspense fallback={<RelatedPostsSkeleton />}>

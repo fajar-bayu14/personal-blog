@@ -43,11 +43,25 @@ POST /api/auth/login (BFF)
 
 Public blog reads call the backend without a token. Tokens are never exposed to client JavaScript or `localStorage`.
 
+## Post editor helpers
+
+- The slug is derived from the title, kept in a hidden field, and shown as a read-only URL. Editing an existing post keeps its original slug.
+- `meta_title`, `meta_description`, `canonical_url`, and `og_image_url` auto-fill only while their field is untouched. "Regenerate SEO" rebuilds them from the current title, excerpt, content, slug, and first Markdown image.
+- The Image toolbar action opens Upload and URL tabs. Upload sends multipart data to `/api/proxy/admin/media`, stores the image through the backend, and inserts `![alt](/uploads/media/...)`. URL insertion accepts `http(s)` URLs or `/uploads/...`.
+- Uploaded media lives outside the webroot and is served through the backend media route; the frontend rewrites `/uploads/media/*` to it. Demo images keep using `/uploads/demo/*`.
+- There is no media picker yet. Use the Media Library page to browse/manage uploads.
+- `/uploads/*` is rewritten to the backend, so seeded media renders from the frontend origin.
+
+Saving now uses the admin posts CRUD endpoints. The editor sends the selected `category_id`; the backend generates the slug and only accepts `draft`/`published`. Tags, FTS5 search, and scheduled publishing are not implemented yet.
+
 ## Structure
 
 - `src/app/(public)/` — public blog routes.
 - `src/app/admin/` — CMS dashboard and login.
 - `src/app/api/auth/` — BFF login, logout, refresh, and current-user routes.
 - `src/app/api/proxy/` — authenticated proxy with refresh-and-retry.
+- `src/app/admin/comments` — comment moderation queue.
+- `src/components/public/like-button.tsx` — one-way like button.
+- `src/components/public/comments-section.tsx` — approved comments and submission form.
 - `src/lib/api.ts` — public API client and DTO fetch helpers.
 - `src/lib/auth-server.ts` — server-only cookie, refresh, and session helpers.

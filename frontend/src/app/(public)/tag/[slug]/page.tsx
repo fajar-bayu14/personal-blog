@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getPosts } from "@/lib/api";
 import { ArticleCard } from "@/components/public/article-card";
+import { ScrollRevealGrid } from "@/components/public/scroll-reveal-grid";
 import { Badge, Card, CardTitle } from "@/components/public/nb-ui";
 
 export async function generateMetadata({
@@ -43,11 +44,13 @@ export default async function TagArchivePage({
           </p>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ScrollRevealGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
-            <ArticleCard key={post.id} post={post} />
+            <div key={post.id} data-reveal-item>
+              <ArticleCard post={post} />
+            </div>
           ))}
-        </div>
+        </ScrollRevealGrid>
       )}
     </div>
   );

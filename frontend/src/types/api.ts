@@ -70,15 +70,17 @@ export interface Post {
   slug: string;
   excerpt?: string | null;
   content_md?: string | null;
-  status: PostStatus;
+  status?: PostStatus;
   is_featured: boolean;
   reading_time_min: number;
   views_count: number;
+  likes_count?: number;
+  comments_count?: number;
   meta_title?: string | null;
   meta_description?: string | null;
   canonical_url?: string | null;
   og_image_url?: string | null;
-  noindex: boolean;
+  noindex?: boolean;
   published_at?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
@@ -86,6 +88,23 @@ export interface Post {
   category?: Category | null;
   tags?: Tag[];
   featured_media?: Media | null;
+}
+
+export type CommentStatus = "pending" | "approved" | "spam";
+
+export interface Comment {
+  id: number;
+  author_name: string;
+  content: string;
+  created_at?: string | null;
+}
+
+export interface AdminComment extends Comment {
+  post_id: number;
+  author_email?: string | null;
+  status: CommentStatus;
+  approved_at?: string | null;
+  post?: Pick<Post, "id" | "title" | "slug"> | null;
 }
 
 export interface SiteSettings {

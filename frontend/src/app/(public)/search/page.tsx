@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import { Search as SearchIcon } from "lucide-react";
 import type { Post } from "@/types/api";
 import { Input, Badge, Card } from "@/components/public/nb-ui";
@@ -101,11 +102,25 @@ function SearchClient() {
           </p>
         </Card>
       ) : results.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((post) => (
-            <ArticleCard key={post.id} post={post} />
-          ))}
-        </div>
+        <motion.div
+          layout
+          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          <AnimatePresence mode="popLayout">
+            {results.map((post, idx) => (
+              <motion.div
+                key={post.id}
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.22, delay: Math.min(idx * 0.04, 0.2) }}
+              >
+                <ArticleCard post={post} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       ) : null}
     </div>
   );

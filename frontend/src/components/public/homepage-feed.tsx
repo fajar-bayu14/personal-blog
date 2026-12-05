@@ -2,10 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AnimatePresence, motion } from "motion/react";
 import { Eye, Flame, Clock } from "lucide-react";
 import type { Category, Post } from "@/types/api";
 import { ArticleCard } from "@/components/public/article-card";
-import { Badge, Button, Card } from "@/components/public/nb-ui";
+import { Badge, Card } from "@/components/public/nb-ui";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function HomepageFeed({
   posts,
@@ -18,6 +23,7 @@ export function HomepageFeed({
 }) {
   const [selectedCategory, setSelectedCategory] = React.useState<string>("all");
   const [sortBy, setSortBy] = React.useState<"latest" | "popular">("latest");
+  const mostViewedRef = React.useRef<HTMLOListElement>(null);
 
   const mostViewedPosts = React.useMemo(() => {
     return [...posts]
@@ -55,52 +61,106 @@ export function HomepageFeed({
     });
   }, [posts, selectedCategory, sortBy, featuredPost]);
 
+  React.useEffect(() => {
+    const list = mostViewedRef.current;
+    if (!list) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const items = list.querySelectorAll("[data-most-viewed-item]");
+      if (items.length === 0) return;
+
+      gsap.fromTo(
+        items,
+        { x: 14, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.4,
+          stagger: 0.08,
+          ease: "power2.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: list,
+            start: "top 90%",
+            once: true,
+          },
+        }
+      );
+    });
+
+    return () => {
+      mm.revert();
+    };
+  }, [mostViewedPosts]);
+
+  const filterItems = [
+    { key: "all", label: `All (${posts.length})` },
+    ...categories.map((cat) => ({
+      key: cat.slug,
+      label: `${cat.name}${typeof cat.posts_count === "number" ? ` (${cat.posts_count})` : ""}`,
+    })),
+  ];
+
   return (
     <div className="space-y-10">
       {/* Category Filter & Sort Bar */}
       <section className="flex flex-col gap-4 border-y-[3px] border-[var(--nb-border)] py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant={selectedCategory === "all" ? "accent" : "outline"}
-            onClick={() => setSelectedCategory("all")}
-          >
-            All ({posts.length})
-          </Button>
-          {categories.map((cat) => (
-            <Button
-              key={cat.id}
-              type="button"
-              size="sm"
-              variant={selectedCategory === cat.slug ? "accent" : "outline"}
-              onClick={() => setSelectedCategory(cat.slug)}
-            >
-              {cat.name}
-              {typeof cat.posts_count === "number" ? ` (${cat.posts_count})` : ""}
-            </Button>
-          ))}
+          {filterItems.map((item) => {
+            const active = selectedCategory === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setSelectedCategory(item.key)}
+                className="relative inline-flex h-9 items-center justify-center border-[3px] border-[var(--nb-border)] bg-[var(--nb-surface)] px-3.5 font-display text-sm font-bold text-[var(--nb-ink)] shadow-[3px_3px_0_var(--nb-shadow)] cursor-pointer transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+              >
+                {active && (
+                  <motion.span
+                    layoutId="homepage-category-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 bg-[var(--nb-yellow)]"
+                  />
+                )}
+                <span className={`relative z-10 ${active ? "text-black" : ""}`}>
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Button
-            type="button"
-            size="sm"
-            variant={sortBy === "latest" ? "default" : "outline"}
-            onClick={() => setSortBy("latest")}
-          >
-            <Clock className="h-3.5 w-3.5" />
-            Terbaru
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={sortBy === "popular" ? "default" : "outline"}
-            onClick={() => setSortBy("popular")}
-          >
-            <Flame className="h-3.5 w-3.5" />
-            Terpopuler
-          </Button>
+          {(
+            [
+              { key: "latest", label: "Terbaru", icon: Clock },
+              { key: "popular", label: "Terpopuler", icon: Flame },
+            ] as const
+          ).map((opt) => {
+            const active = sortBy === opt.key;
+            const Icon = opt.icon;
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setSortBy(opt.key)}
+                className="relative inline-flex h-9 items-center justify-center gap-1.5 border-[3px] border-[var(--nb-border)] bg-[var(--nb-surface)] px-3.5 font-display text-sm font-bold text-[var(--nb-ink)] shadow-[3px_3px_0_var(--nb-shadow)] cursor-pointer transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+              >
+                {active && (
+                  <motion.span
+                    layoutId="homepage-sort-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 bg-[var(--nb-black)]"
+                  />
+                )}
+                <Icon className={`relative z-10 h-3.5 w-3.5 ${active ? "text-white" : ""}`} />
+                <span className={`relative z-10 ${active ? "text-white" : ""}`}>
+                  {opt.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -121,9 +181,13 @@ export function HomepageFeed({
               <Badge variant="blue">Most Viewed</Badge>
             </div>
             <div className="flex-1 border-[3px] sm:border-4 border-[var(--nb-border)] bg-[var(--nb-surface)] p-5 shadow-[4px_4px_0_var(--nb-shadow)] sm:shadow-[8px_8px_0_var(--nb-shadow)]">
-              <ol className="divide-y-2 divide-[var(--nb-border)]">
+              <ol ref={mostViewedRef} className="divide-y-2 divide-[var(--nb-border)]">
                 {mostViewedPosts.map((post, idx) => (
-                  <li key={post.id} className="py-3.5 first:pt-0 last:pb-0">
+                  <li
+                    key={post.id}
+                    data-most-viewed-item
+                    className="py-3.5 first:pt-0 last:pb-0"
+                  >
                     <Link
                       href={`/blog/${post.slug}`}
                       className="group flex items-start gap-3"
@@ -174,11 +238,28 @@ export function HomepageFeed({
             </p>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPosts.map((post) => (
-              <ArticleCard key={post.id} post={post} />
-            ))}
-          </div>
+          <motion.div
+            layout
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredPosts.map((post, index) => (
+                <motion.div
+                  key={post.id}
+                  layout
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{
+                    duration: 0.25,
+                    delay: Math.min(index * 0.04, 0.2),
+                  }}
+                >
+                  <ArticleCard post={post} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
       </section>
     </div>

@@ -1,13 +1,36 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, FolderTree } from "lucide-react";
 import { toast } from "sonner";
 import type { Category } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Table,
   TableBody,
@@ -30,12 +53,15 @@ export default function AdminCategoriesPage() {
   const [name, setName] = React.useState("");
   const [slug, setSlug] = React.useState("");
   const [description, setDescription] = React.useState("");
+  const [deleteTarget, setDeleteTarget] = React.useState<Category | null>(null);
 
   const loadCategories = React.useCallback(async () => {
     try {
       const res = await fetch("/api/proxy/categories");
       const json = await res.json().catch(() => null);
-      setCategories(res.ok && json?.success && Array.isArray(json.data) ? json.data : []);
+      setCategories(
+        res.ok && json?.success && Array.isArray(json.data) ? json.data : []
+      );
     } catch {
       setCategories([]);
     }
@@ -78,7 +104,10 @@ export default function AdminCategoriesPage() {
     }
   }
 
-  async function handleDelete(id: number) {
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    const id = deleteTarget.id;
+    setDeleteTarget(null);
     try {
       const res = await fetch(`/api/proxy/admin/categories/${id}`, {
         method: "DELETE",
@@ -95,94 +124,139 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Categories</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          Categories
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Kelola kategori utama artikel blog.
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>Tambah Kategori</CardTitle>
+            <CardDescription>Slug dibuat otomatis dari nama.</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="cat-name">Nama</Label>
-                <Input
-                  id="cat-name"
-                  required
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    setSlug(slugify(e.target.value));
-                  }}
-                  placeholder="Misal: Architecture"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="cat-slug">Slug</Label>
-                <Input
-                  id="cat-slug"
-                  required
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
-                  placeholder="architecture"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="cat-desc">Deskripsi</Label>
-                <Input
-                  id="cat-desc"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Deskripsi singkat kategori"
-                />
-              </div>
-              <Button type="submit" className="w-full">
-                <Plus className="h-4 w-4" />
-                Simpan Kategori
-              </Button>
+            <form onSubmit={handleCreate}>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="cat-name">Nama</FieldLabel>
+                  <Input
+                    id="cat-name"
+                    required
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setSlug(slugify(e.target.value));
+                    }}
+                    placeholder="Misal: Architecture"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cat-slug">Slug</FieldLabel>
+                  <Input
+                    id="cat-slug"
+                    required
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    placeholder="architecture"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cat-desc">Deskripsi</FieldLabel>
+                  <Input
+                    id="cat-desc"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Deskripsi singkat kategori"
+                  />
+                </Field>
+                <Button type="submit" className="w-full">
+                  <Plus data-icon="inline-start" />
+                  Simpan Kategori
+                </Button>
+              </FieldGroup>
             </form>
           </CardContent>
         </Card>
 
         <div className="lg:col-span-2">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Slug</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {categories.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={3} className="text-center py-8 text-[var(--nb-ink-sec)]">
-                    Belum ada kategori (atau backend port 8080 belum aktif).
-                  </TableCell>
-                </TableRow>
-              ) : (
-                categories.map((cat) => (
-                  <TableRow key={cat.id}>
-                    <TableCell className="font-display font-bold">{cat.name}</TableCell>
-                    <TableCell className="font-mono text-xs">{cat.slug}</TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        aria-label="Delete category"
-                        onClick={() => handleDelete(cat.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+          {categories.length === 0 ? (
+            <Empty className="border bg-card">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <FolderTree />
+                </EmptyMedia>
+                <EmptyTitle>Belum ada kategori</EmptyTitle>
+                <EmptyDescription>
+                  Tambahkan kategori baru atau aktifkan backend port 8080.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Slug</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {categories.map((cat) => (
+                      <TableRow key={cat.id}>
+                        <TableCell className="font-medium">{cat.name}</TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          {cat.slug}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            aria-label="Delete category"
+                            onClick={() => setDeleteTarget(cat)}
+                          >
+                            <Trash2 />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
+
+      <AlertDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent className="admin-theme">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus Kategori?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Kategori &ldquo;{deleteTarget?.name}&rdquo; akan dihapus.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={confirmDelete}>
+              Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -1,32 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, List } from "lucide-react";
+import type { TocHeading } from "@/lib/toc";
 
-export interface TocHeading {
-  id: string;
-  text: string;
-  level: 2 | 3;
-}
-
-export function extractHeadings(markdown: string): TocHeading[] {
-  const lines = markdown.split("\n");
-  const headings: TocHeading[] = [];
-  for (const line of lines) {
-    const match = /^(#{2,3})\s+(.+)$/.exec(line.trim());
-    if (match) {
-      const level = match[1].length as 2 | 3;
-      const text = match[2].replace(/[`*_~]/g, "").trim();
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, "")
-        .trim()
-        .replace(/\s+/g, "-");
-      headings.push({ id, text, level });
-    }
-  }
-  return headings;
-}
+export type { TocHeading };
 
 export function TableOfContents({ headings }: { headings: TocHeading[] }) {
   const [openMobile, setOpenMobile] = React.useState(false);
@@ -64,7 +43,21 @@ export function TableOfContents({ headings }: { headings: TocHeading[] }) {
             className={`h-4 w-4 transition-transform ${openMobile ? "rotate-180" : ""}`}
           />
         </button>
-        {openMobile && <div className="mt-3 border-t-2 border-[var(--nb-border)] pt-3">{list}</div>}
+        <AnimatePresence initial={false}>
+          {openMobile && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <div className="mt-3 border-t-2 border-[var(--nb-border)] pt-3">
+                {list}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Desktop Sticky TOC */}
