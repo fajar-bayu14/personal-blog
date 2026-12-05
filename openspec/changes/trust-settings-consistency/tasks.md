@@ -13,7 +13,7 @@
 
 ## 3. Release
 
-- [ ] 3.1 Commit the trust-pages/brand work and settings fix; verify `git status` is clean before release.
+- [x] 3.1 Commit the trust-pages/brand work and settings fix; verify `git status` is clean before release.
 - [x] 3.2 Run backend tests, frontend lint/build, and a public-page smoke check.
 
 ## Workflow follow-up
