@@ -79,7 +79,7 @@ export default async function HomePage({
           </h1>
           <p className="max-w-2xl text-base sm:text-lg text-[var(--nb-ink-sec)] leading-relaxed">
             {settings?.site_tagline ||
-              "Catatan teknis mendalam seputar software engineering, arsitektur web, dan database—dirancang untuk kenyamanan membaca."}
+              "Catatan teknis seputar software engineering, arsitektur web, dan database dari pengalaman membangun aplikasi sehari-hari."}
           </p>
           {settings?.author_bio && (
             <p className="text-sm text-[var(--nb-ink-sec)]">

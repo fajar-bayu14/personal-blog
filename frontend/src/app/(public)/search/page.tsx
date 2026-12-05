@@ -89,10 +89,10 @@ function SearchClient() {
       ) : offline ? (
         <Card className="p-6">
           <p className="font-display font-bold">
-            Backend API di port 8080 belum aktif.
+            Pencarian sedang tidak tersedia.
           </p>
           <p className="mt-1 text-sm text-[var(--nb-ink-sec)]">
-            Pencarian FTS5 akan bekerja otomatis saat backend CodeIgniter 4 dijalankan pada port 8080.
+            Server pencarian sedang tidak dapat dihubungi. Silakan coba lagi beberapa saat lagi.
           </p>
         </Card>
       ) : searched && results.length === 0 ? (

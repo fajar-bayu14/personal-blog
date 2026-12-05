@@ -39,30 +39,30 @@ export default function TermsPage() {
       <div className="prose-nb">
         <h2>1. Penerimaan Ketentuan</h2>
         <p>
-          Dengan mengakses dan membaca konten di EAST BLOG&apos;S, Anda setuju
-          untuk menggunakan situs ini secara wajar sesuai ketentuan yang berlaku.
+          Dengan mengakses dan membaca tulisan di EAST BLOG&apos;S, Anda setuju
+          untuk menggunakan situs ini secara wajar sesuai ketentuan yang ada.
         </p>
 
         <h2>2. Hak Cipta &amp; Penggunaan Konten</h2>
         <p>
-          Seluruh tulisan editorial di blog ini merupakan karya penulis kecuali
-          dinyatakan lain. Anda diperbolehkan membagikan tautan artikel atau
-          mengutip sebagian isi dengan mencantumkan sumber yang jelas.
+          Semua tulisan editorial di blog ini adalah karya saya, kecuali jika
+          disebutkan lain. Anda bebas membagikan tautan artikel atau mengutip
+          sebagian isinya selama tetap mencantumkan sumber yang jelas.
         </p>
 
-        <h2>3. Cuplikan Kode (*Code Snippets*)</h2>
+        <h2>3. Cuplikan Kode (<em>Code Snippets</em>)</h2>
         <p>
-          Cuplikan kode yang dibagikan pada artikel teknis dapat Anda gunakan
-          untuk keperluan belajar maupun proyek pribadi/komersial, namun
-          disediakan apa adanya (*as-is*) tanpa jaminan tertentu.
+          Cuplikan kode di setiap artikel teknis boleh Anda pakai untuk belajar
+          maupun proyek pribadi dan komersial. Namun, kode tersebut disediakan
+          apa adanya (<em>as-is</em>) tanpa jaminan khusus.
         </p>
 
-        <h2>4. Disclaimer Teknis</h2>
+        <h2>4. Penafian Teknis</h2>
         <p>
-          Seluruh materi di blog ini disusun berdasarkan pengalaman dan riset
-          penulis untuk tujuan berbagi informasi. Penulis tidak bertanggung jawab
-          atas kerugian yang timbul dari penerapan langsung di lingkungan
-          produksi tanpa pengujian mandiri.
+          Seluruh materi di blog ini saya susun dari pengalaman kerja dan riset
+          pribadi untuk berbagi catatan teknis. Saya tidak bertanggung jawab
+          atas kendala atau kerugian jika Anda langsung menerapkannya di
+          lingkungan produksi tanpa pengujian mandiri terlebih dahulu.
         </p>
       </div>
     </article>

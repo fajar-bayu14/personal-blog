@@ -21,7 +21,7 @@ export default async function AboutPage() {
   const authorName = settings?.author_name || "Penulis EAST BLOG'S";
   const authorBio =
     settings?.author_bio ||
-    "Software engineer dan penulis yang gemar mendokumentasikan catatan teknis, arsitektur web, serta pembelajaran seputar pengembangan aplikasi modern.";
+    "Software engineer yang menulis catatan teknis, eksperimen arsitektur web, dan pengalaman membangun aplikasi sehari-hari.";
   const authorEmail = settings?.author_email || null;
   const authorContact = settings?.author_contact || null;
 
@@ -73,17 +73,16 @@ export default async function AboutPage() {
           </p>
 
           <div className="prose-nb mt-8">
-            <h2>Mengapa {siteName} Dibangun?</h2>
+            <h2>Kenapa {siteName} Dibuat?</h2>
             <p>
-              {siteName} hadir sebagai ruang catatan terbuka untuk membagikan
-              informasi teknis, eksperimen arsitektur perangkat lunak, dan
-              pengalaman nyata saat membangun aplikasi web yang cepat serta
-              nyaman dibaca.
+              {siteName} saya buat sebagai tempat menyimpan catatan kerja,
+              eksperimen arsitektur web, dan solusi dari masalah teknis yang
+              sering saya temui saat membangun aplikasi.
             </p>
             <p>
-              Harapannya, tulisan-tulisan di sini bisa membantu pembaca
-              memecahkan masalah teknis sehari-hari sekaligus mengenal lebih
-              dekat cara berpikir dan pendekatan yang saya gunakan dalam berkarya.
+              Kalau ada pembaca yang terbantu saat mencari referensi atau
+              menemukan jalan keluar untuk bug yang sama, itu sudah lebih dari
+              cukup.
             </p>
           </div>
         </div>

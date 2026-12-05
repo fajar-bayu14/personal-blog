@@ -37,59 +37,60 @@ export default function PrivacyPage() {
       </header>
 
       <div className="prose-nb">
-        <h2>1. Informasi yang Kami Kumpulkan</h2>
+        <h2>1. Informasi yang Saya Kumpulkan</h2>
         <p>
-          EAST BLOG&apos;S dirancang sebagai blog personal yang mengutamakan
-          privasi pembaca. Kami tidak menampilkan iklan pihak ketiga dan tidak
-          menjalankan skrip pelacakan lintas situs. Data yang kami proses hanya
-          yang diperlukan untuk membaca, memberi like, dan mengirim komentar.
+          EAST BLOG&apos;S adalah blog personal, jadi saya berusaha menjaga
+          privasi pembaca sesederhana mungkin. Situs ini tidak memasang iklan
+          pihak ketiga maupun skrip pelacakan lintas situs. Data yang diproses
+          hanya sebatas yang dibutuhkan agar Anda bisa membaca artikel, memberi
+          like, dan mengirim komentar.
         </p>
 
         <h2>2. Penghitung Pembaca, Like &amp; Log Server</h2>
         <p>
-          Untuk mengetahui artikel yang paling bermanfaat, sistem mencatat jumlah
-          pembaca secara agregat (<code>views_count</code>) dengan pembatasan
-          frekuensi sementara berdasarkan alamat IP/sesi. Like disimpan sebagai
-          hash pembaca, bukan profil pribadi. Kami tidak menyimpan alamat IP
-          mentah untuk like; yang tersimpan adalah hash berkunci.
+          Untuk melihat artikel mana yang paling banyak dibaca, sistem mencatat
+          jumlah kunjungan secara agregat (<code>views_count</code>) dengan
+          pembatasan frekuensi sementara berdasarkan IP/sesi. Fitur like
+          disimpan dalam bentuk hash pembaca, bukan profil pribadi—saya tidak
+          menyimpan alamat IP mentah untuk like, melainkan hash berkunci.
         </p>
 
         <h2>3. Komentar</h2>
         <p>
-          Saat mengirim komentar, kami menyimpan nama, email (opsional dan tidak
-          pernah ditampilkan publik), isi komentar, serta hash IP dan user-agent
-          untuk pembatasan spam. Semua komentar berstatus pending sampai
-          disetujui. Komentar yang disetujui dapat dihapus kapan saja melalui
-          moderasi; email komentar tidak dipublikasikan.
+          Saat Anda mengirim komentar, sistem menyimpan nama, email (opsional
+          dan tidak pernah ditampilkan ke publik), isi komentar, serta hash IP
+          dan user-agent untuk mencegah spam. Setiap komentar berstatus pending
+          hingga saya setujui, dan komentar yang sudah tayang dapat dihapus
+          kapan saja melalui moderasi.
         </p>
 
         <h2>4. Preferensi Tampilan (Local Storage)</h2>
         <p>
-          Pilihan tema (<em>Light Mode</em> / <em>Dark Mode</em>) disimpan secara
-          lokal di browser Anda agar kenyamanan membaca tetap terjaga pada
-          kunjungan berikutnya. Cookie sesi admin hanya digunakan untuk login CMS
-          dan tidak berlaku bagi pembaca biasa.
+          Pilihan tema (<em>Light Mode</em> atau <em>Dark Mode</em>) disimpan
+          secara lokal di browser Anda agar tampilan tetap konsisten saat
+          berkunjung kembali. Cookie sesi admin hanya dipakai untuk masuk ke CMS
+          dan tidak digunakan untuk pembaca biasa.
         </p>
 
-        <h2>5. Retensi &amp; Penghapusan</h2>
+        <h2>5. Penyimpanan &amp; Penghapusan Data</h2>
         <p>
-          Komentar dan hash pembaca disimpan selama diperlukan untuk operasional
-          blog dan moderasi. Anda dapat meminta penghapusan komentar atau data
-          terkait dengan menghubungi penulis melalui halaman{" "}
+          Komentar dan hash pembaca disimpan selama dibutuhkan untuk operasional
+          blog dan moderasi. Jika Anda ingin menghapus komentar atau data
+          terkait, silakan hubungi saya lewat halaman{" "}
           <Link href="/about">About Me</Link>.
         </p>
 
         <h2>6. Tautan Eksternal</h2>
         <p>
-          Beberapa artikel dapat memuat tautan ke repositori kode atau referensi
-          eksternal. Kami menyarankan Anda meninjau kebijakan privasi masing-masing
-          situs tujuan saat mengunjunginya.
+          Beberapa tulisan menyertakan tautan ke repositori kode atau referensi
+          di luar situs ini. Pastikan Anda juga membaca kebijakan privasi
+          masing-masing situs tersebut saat mengunjunginya.
         </p>
 
         <h2>7. Kontak</h2>
         <p>
-          Jika Anda memiliki pertanyaan terkait kebijakan privasi ini, silakan
-          hubungi penulis melalui halaman <Link href="/about">About Me</Link>.
+          Kalau ada pertanyaan seputar kebijakan privasi ini, Anda bisa langsung
+          menghubungi saya melalui halaman <Link href="/about">About Me</Link>.
         </p>
       </div>
     </article>
