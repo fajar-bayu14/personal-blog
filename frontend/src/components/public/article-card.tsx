@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Clock, Eye, ArrowUpRight } from "lucide-react";
 import type { Post } from "@/types/api";
+import { FeaturedImage } from "@/components/public/featured-image";
 import {
   Card,
   CardContent,
@@ -24,6 +25,9 @@ export function ArticleCard({
         featured={featured}
         className="nb-interactive flex h-full flex-col justify-between"
       >
+        {post.featured_media && (
+          <FeaturedImage media={post.featured_media} />
+        )}
         <div>
           <CardHeader>
             <div className="mb-2 flex flex-wrap items-center gap-2">

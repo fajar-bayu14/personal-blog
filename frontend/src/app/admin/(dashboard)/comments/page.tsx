@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Check, Ban, Trash2, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
-import type { AdminComment, CommentStatus } from "@/types/api";
+import type { AdminComment, ApiMeta, CommentStatus } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,6 +50,8 @@ const statusVariant: Record<CommentStatus, "default" | "secondary" | "outline"> 
 export default function AdminCommentsPage() {
   const [comments, setComments] = React.useState<AdminComment[]>([]);
   const [status, setStatus] = React.useState("pending");
+  const [page, setPage] = React.useState(1);
+  const [meta, setMeta] = React.useState<ApiMeta | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [deleteTarget, setDeleteTarget] = React.useState<AdminComment | null>(null);
 
@@ -57,34 +59,44 @@ export default function AdminCommentsPage() {
     setLoading(true);
 
     try {
-      const query = status === "all" ? "" : `?status=${status}`;
-      const res = await fetch(`/api/proxy/admin/comments${query}`);
+      const params = new URLSearchParams();
+      if (status !== "all") params.set("status", status);
+      params.set("page", String(page));
+      const res = await fetch(`/api/proxy/admin/comments?${params.toString()}`);
       const json = await res.json().catch(() => null);
 
       setComments(
         res.ok && json?.success && Array.isArray(json.data) ? json.data : []
       );
+      setMeta(json?.meta ?? null);
     } catch {
       setComments([]);
+      setMeta(null);
     } finally {
       setLoading(false);
     }
-  }, [status]);
+  }, [status, page]);
 
   React.useEffect(() => {
     let active = true;
-    const query = status === "all" ? "" : `?status=${status}`;
+    const params = new URLSearchParams();
+    if (status !== "all") params.set("status", status);
+    params.set("page", String(page));
 
-    fetch(`/api/proxy/admin/comments${query}`)
+    fetch(`/api/proxy/admin/comments?${params.toString()}`)
       .then((res) => res.json().catch(() => null))
       .then((json) => {
         if (!active) return;
         setComments(
           json?.success && Array.isArray(json.data) ? json.data : []
         );
+        setMeta(json?.meta ?? null);
       })
       .catch(() => {
-        if (active) setComments([]);
+        if (active) {
+          setComments([]);
+          setMeta(null);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -93,7 +105,7 @@ export default function AdminCommentsPage() {
     return () => {
       active = false;
     };
-  }, [status]);
+  }, [status, page]);
 
   async function act(comment: AdminComment, action: "approve" | "spam") {
     try {
@@ -160,6 +172,7 @@ export default function AdminCommentsPage() {
               if (next) {
                 setLoading(true);
                 setStatus(next);
+                setPage(1);
               }
             }}
             variant="outline"
@@ -257,6 +270,34 @@ export default function AdminCommentsPage() {
                   ))}
                 </TableBody>
               </Table>
+            </div>
+          )}
+
+          {meta && meta.total_pages > 1 && (
+            <div className="flex items-center justify-between border-t pt-4">
+              <Button
+                variant="outline"
+                disabled={page <= 1 || loading}
+                onClick={() => {
+                  setLoading(true);
+                  setPage((value) => Math.max(1, value - 1));
+                }}
+              >
+                Previous
+              </Button>
+              <span className="font-mono text-xs">
+                Page {page} / {meta.total_pages}
+              </span>
+              <Button
+                variant="outline"
+                disabled={page >= meta.total_pages || loading}
+                onClick={() => {
+                  setLoading(true);
+                  setPage((value) => Math.min(meta.total_pages, value + 1));
+                }}
+              >
+                Next
+              </Button>
             </div>
           )}
         </CardContent>

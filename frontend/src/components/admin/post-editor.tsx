@@ -14,13 +14,14 @@ import {
   Eye,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { Category, Post, PostStatus } from "@/types/api";
+import type { Category, Media, Post, PostStatus } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Spinner } from "@/components/ui/spinner";
 import { ImageInsertDialog } from "@/components/admin/image-insert-dialog";
+import { FeaturedMediaPicker } from "@/components/admin/featured-media-picker";
 import {
   buildCanonicalUrl,
   buildMetaDescription,
@@ -74,6 +75,13 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
     initialPost?.category_id ? String(initialPost.category_id) : "none"
   );
   const [categories, setCategories] = React.useState<Category[]>([]);
+  const [featuredMediaId, setFeaturedMediaId] = React.useState<number | null>(
+    initialPost?.featured_media_id ?? null
+  );
+  const [featuredMedia, setFeaturedMedia] = React.useState<Media | null>(
+    initialPost?.featured_media ?? null
+  );
+  const [mediaPickerOpen, setMediaPickerOpen] = React.useState(false);
 
   const [metaTitle, setMetaTitle] = React.useState(
     initialPost?.meta_title ?? ""
@@ -245,6 +253,7 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
       status: targetStatus ?? status,
       is_featured: isFeatured,
       category_id: categoryId === "none" ? null : Number(categoryId),
+      featured_media_id: featuredMediaId,
       meta_title: metaTitle || null,
       meta_description: metaDescription || null,
       canonical_url: canonicalUrl || null,
@@ -362,6 +371,44 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
                     placeholder="Ringkasan singkat artikel untuk feed dan meta description fallback..."
                     className="min-h-20"
                   />
+                </Field>
+
+                <Field>
+                  <FieldLabel>Featured Image</FieldLabel>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {featuredMedia ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={featuredMedia.url_path}
+                        alt={featuredMedia.alt_text || featuredMedia.original_name}
+                        className="h-20 w-32 border-[3px] border-[var(--nb-border)] object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-20 w-32 items-center justify-center border-[3px] border-dashed border-[var(--nb-border)] font-mono text-[10px] text-muted-foreground">
+                        Belum dipilih
+                      </div>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setMediaPickerOpen(true)}
+                    >
+                      <ImageIcon data-icon="inline-start" />
+                      Pilih Media
+                    </Button>
+                    {featuredMedia && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => {
+                          setFeaturedMediaId(null);
+                          setFeaturedMedia(null);
+                        }}
+                      >
+                        Hapus
+                      </Button>
+                    )}
+                  </div>
                 </Field>
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -656,6 +703,16 @@ export function PostEditor({ initialPost }: { initialPost?: Partial<Post> }) {
         open={imageDialogOpen}
         onOpenChange={setImageDialogOpen}
         onInsert={insertImage}
+      />
+
+      <FeaturedMediaPicker
+        open={mediaPickerOpen}
+        onOpenChange={setMediaPickerOpen}
+        selectedId={featuredMediaId}
+        onSelect={(media) => {
+          setFeaturedMediaId(media.id);
+          setFeaturedMedia(media);
+        }}
       />
     </div>
   );

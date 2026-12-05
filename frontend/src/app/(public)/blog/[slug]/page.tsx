@@ -16,6 +16,7 @@ import {
 import { ViewCounter } from "@/components/public/view-counter";
 import { LikeButton } from "@/components/public/like-button";
 import { CommentsSection } from "@/components/public/comments-section";
+import { FeaturedImage } from "@/components/public/featured-image";
 
 export async function generateMetadata({
   params,
@@ -123,11 +124,6 @@ export default async function ArticleDetailPage({
               <Badge variant="yellow">{post.category.name}</Badge>
             </Link>
           )}
-          {post.tags?.map((tag) => (
-            <Link key={tag.id} href={`/tag/${tag.slug}`}>
-              <Badge variant="outline">#{tag.name}</Badge>
-            </Link>
-          ))}
         </div>
 
         <h1 className="font-display text-3xl sm:text-5xl font-bold leading-tight">
@@ -160,6 +156,12 @@ export default async function ArticleDetailPage({
           />
         </div>
       </header>
+
+      {post.featured_media && (
+        <div className="mb-8 border-4 border-[var(--nb-border)] shadow-[6px_6px_0_var(--nb-shadow)]">
+          <FeaturedImage media={post.featured_media} priority />
+        </div>
+      )}
 
       {/* Content + Sticky TOC */}
       <div className="flex flex-col lg:flex-row lg:items-start lg:gap-10">

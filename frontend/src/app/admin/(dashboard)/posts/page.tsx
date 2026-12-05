@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { Plus, Pencil, Trash2, FileText, Search } from "lucide-react";
 import { toast } from "sonner";
-import type { Post, PostStatus } from "@/types/api";
+import type { ApiMeta, Post, PostStatus } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -56,6 +56,8 @@ export default function AdminPostsPage() {
   const [loading, setLoading] = React.useState(true);
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   const [search, setSearch] = React.useState("");
+  const [page, setPage] = React.useState(1);
+  const [meta, setMeta] = React.useState<ApiMeta | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<Post | null>(null);
 
   const fetchPosts = React.useCallback(async () => {
@@ -64,37 +66,47 @@ export default function AdminPostsPage() {
       const params = new URLSearchParams();
       if (statusFilter !== "all") params.set("status", statusFilter);
       if (search.trim()) params.set("q", search.trim());
+      params.set("page", String(page));
       const res = await fetch(`/api/proxy/admin/posts?${params.toString()}`);
       const json = await res.json().catch(() => null);
       if (res.ok && json?.success && Array.isArray(json.data)) {
         setPosts(json.data);
+        setMeta(json.meta ?? null);
       } else {
         setPosts([]);
+        setMeta(null);
       }
     } catch {
       setPosts([]);
+      setMeta(null);
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, search, page]);
 
   React.useEffect(() => {
     const params = new URLSearchParams();
     if (statusFilter !== "all") params.set("status", statusFilter);
     if (search.trim()) params.set("q", search.trim());
+    params.set("page", String(page));
 
     fetch(`/api/proxy/admin/posts?${params.toString()}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (json?.success && Array.isArray(json.data)) {
           setPosts(json.data);
+          setMeta(json.meta ?? null);
         } else {
           setPosts([]);
+          setMeta(null);
         }
       })
-      .catch(() => setPosts([]))
+      .catch(() => {
+        setPosts([]);
+        setMeta(null);
+      })
       .finally(() => setLoading(false));
-  }, [statusFilter, search]);
+  }, [statusFilter, search, page]);
 
   async function confirmDelete() {
     if (!deleteTarget) return;
@@ -145,7 +157,10 @@ export default function AdminPostsPage() {
               <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
               <Input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Cari judul artikel..."
                 className="pl-9"
               />
@@ -155,7 +170,10 @@ export default function AdminPostsPage() {
               value={[statusFilter]}
               onValueChange={(vals) => {
                 const next = vals[vals.length - 1];
-                if (next) setStatusFilter(next);
+                if (next) {
+                  setStatusFilter(next);
+                  setPage(1);
+                }
               }}
               variant="outline"
             >
@@ -257,6 +275,30 @@ export default function AdminPostsPage() {
                   ))}
                 </TableBody>
               </Table>
+            </div>
+          )}
+
+          {meta && meta.total_pages > 1 && (
+            <div className="flex items-center justify-between border-t pt-4">
+              <Button
+                variant="outline"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+              >
+                Previous
+              </Button>
+              <span className="font-mono text-xs">
+                Page {page} / {meta.total_pages}
+              </span>
+              <Button
+                variant="outline"
+                disabled={page >= meta.total_pages || loading}
+                onClick={() =>
+                  setPage((value) => Math.min(meta.total_pages, value + 1))
+                }
+              >
+                Next
+              </Button>
             </div>
           )}
         </CardContent>
