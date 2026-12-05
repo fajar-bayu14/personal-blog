@@ -41,32 +41,52 @@ export default function PrivacyPage() {
         <p>
           EAST BLOG&apos;S dirancang sebagai blog personal yang mengutamakan
           privasi pembaca. Kami tidak menampilkan iklan pihak ketiga dan tidak
-          menjalankan skrip pelacakan lintas situs.
+          menjalankan skrip pelacakan lintas situs. Data yang kami proses hanya
+          yang diperlukan untuk membaca, memberi like, dan mengirim komentar.
         </p>
 
-        <h2>2. Penghitung Pembaca &amp; Log Server</h2>
+        <h2>2. Penghitung Pembaca, Like &amp; Log Server</h2>
         <p>
           Untuk mengetahui artikel yang paling bermanfaat, sistem mencatat jumlah
           pembaca secara agregat (<code>views_count</code>) dengan pembatasan
-          frekuensi (*rate limiting*) sementara berdasarkan alamat IP/sesi agar
-          penghitungan tetap wajar tanpa menyimpan profil pribadi Anda.
+          frekuensi sementara berdasarkan alamat IP/sesi. Like disimpan sebagai
+          hash pembaca, bukan profil pribadi. Kami tidak menyimpan alamat IP
+          mentah untuk like; yang tersimpan adalah hash berkunci.
         </p>
 
-        <h2>3. Preferensi Tampilan (Local Storage)</h2>
+        <h2>3. Komentar</h2>
         <p>
-          Pilihan tema (*Light Mode* / *Dark Mode*) disimpan secara lokal di
-          browser Anda agar kenyamanan membaca tetap terjaga pada kunjungan
-          berikutnya.
+          Saat mengirim komentar, kami menyimpan nama, email (opsional dan tidak
+          pernah ditampilkan publik), isi komentar, serta hash IP dan user-agent
+          untuk pembatasan spam. Semua komentar berstatus pending sampai
+          disetujui. Komentar yang disetujui dapat dihapus kapan saja melalui
+          moderasi; email komentar tidak dipublikasikan.
         </p>
 
-        <h2>4. Tautan Eksternal</h2>
+        <h2>4. Preferensi Tampilan (Local Storage)</h2>
+        <p>
+          Pilihan tema (<em>Light Mode</em> / <em>Dark Mode</em>) disimpan secara
+          lokal di browser Anda agar kenyamanan membaca tetap terjaga pada
+          kunjungan berikutnya. Cookie sesi admin hanya digunakan untuk login CMS
+          dan tidak berlaku bagi pembaca biasa.
+        </p>
+
+        <h2>5. Retensi &amp; Penghapusan</h2>
+        <p>
+          Komentar dan hash pembaca disimpan selama diperlukan untuk operasional
+          blog dan moderasi. Anda dapat meminta penghapusan komentar atau data
+          terkait dengan menghubungi penulis melalui halaman{" "}
+          <Link href="/about">About Me</Link>.
+        </p>
+
+        <h2>6. Tautan Eksternal</h2>
         <p>
           Beberapa artikel dapat memuat tautan ke repositori kode atau referensi
           eksternal. Kami menyarankan Anda meninjau kebijakan privasi masing-masing
           situs tujuan saat mengunjunginya.
         </p>
 
-        <h2>5. Kontak</h2>
+        <h2>7. Kontak</h2>
         <p>
           Jika Anda memiliki pertanyaan terkait kebijakan privasi ini, silakan
           hubungi penulis melalui halaman <Link href="/about">About Me</Link>.

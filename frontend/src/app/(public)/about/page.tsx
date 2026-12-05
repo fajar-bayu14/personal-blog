@@ -22,7 +22,7 @@ export default async function AboutPage() {
   const authorBio =
     settings?.author_bio ||
     "Software engineer dan penulis yang gemar mendokumentasikan catatan teknis, arsitektur web, serta pembelajaran seputar pengembangan aplikasi modern.";
-  const authorEmail = settings?.author_email || "hello@eastblogs.dev";
+  const authorEmail = settings?.author_email || null;
   const authorContact = settings?.author_contact || null;
 
   const socials = [
@@ -38,7 +38,7 @@ export default async function AboutPage() {
       "@type": "Person",
       name: authorName,
       description: authorBio,
-      email: authorEmail,
+      ...(authorEmail ? { email: authorEmail } : {}),
       sameAs: socials.map((s) => s.url),
     },
   };
@@ -129,6 +129,12 @@ export default async function AboutPage() {
                     </Link>
                   ))}
                 </div>
+              )}
+
+              {!authorEmail && !authorContact && socials.length === 0 && (
+                <p className="font-mono text-xs text-[var(--nb-ink-sec)]">
+                  Kontak belum diatur.
+                </p>
               )}
             </CardContent>
           </Card>

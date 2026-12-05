@@ -12,13 +12,15 @@ final class SettingsService
      * @var array<string, string|null>
      */
     public const DEFAULTS = [
-        'site_name'        => 'Personal Blog & Engineering Notes',
+        'site_name'        => "EAST BLOG'S",
         'site_tagline'     => 'Catatan teknis mendalam seputar software engineering.',
         'site_description' => 'Personal tech blog and headless CMS.',
         'default_og_image' => null,
         'author_name'      => '',
         'author_bio'       => '',
         'author_avatar'    => null,
+        'author_email'     => null,
+        'author_contact'   => null,
         'social_github'    => null,
         'social_twitter'   => null,
         'social_linkedin'  => null,
@@ -35,6 +37,8 @@ final class SettingsService
         'author_name',
         'author_bio',
         'author_avatar',
+        'author_email',
+        'author_contact',
         'social_github',
         'social_twitter',
         'social_linkedin',

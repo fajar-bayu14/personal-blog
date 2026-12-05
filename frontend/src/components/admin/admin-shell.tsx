@@ -106,7 +106,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       CMS
                     </div>
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-semibold">My Blog CMS</span>
+                      <span className="truncate font-semibold">EAST BLOG&apos;S CMS</span>
                       <span className="truncate text-xs text-muted-foreground">
                         Headless Admin
                       </span>
