@@ -19,12 +19,14 @@ import {
 
 export default function AdminSettingsPage() {
   const [form, setForm] = React.useState<SiteSettings>({
-    site_name: "My Blog",
-    site_tagline: "Personal Tech Blog & Engineering Notes",
+    site_name: "EAST BLOG'S",
+    site_tagline: "Catatan seputar software engineering, arsitektur web, dan teknologi.",
     site_description: "",
     default_og_image: "",
     author_name: "",
     author_bio: "",
+    author_email: "",
+    author_contact: "",
     social_github: "",
     social_twitter: "",
     social_linkedin: "",
@@ -162,6 +164,33 @@ export default function AdminSettingsPage() {
                   }
                 />
               </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="author-email">Email Penulis</FieldLabel>
+                  <Input
+                    id="author-email"
+                    type="email"
+                    value={form.author_email ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, author_email: e.target.value })
+                    }
+                    placeholder="hello@eastblogs.dev"
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="author-contact">
+                    Kontak Lainnya (Telegram / WhatsApp / Web)
+                  </FieldLabel>
+                  <Input
+                    id="author-contact"
+                    value={form.author_contact ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, author_contact: e.target.value })
+                    }
+                    placeholder="https://t.me/username atau +62..."
+                  />
+                </Field>
+              </div>
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field>
                   <FieldLabel htmlFor="gh">GitHub URL</FieldLabel>

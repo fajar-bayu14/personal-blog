@@ -46,7 +46,7 @@ final class AdminUserSeederTest extends CIUnitTestCase
 
     public function testSeedsAdminWithHashedPassword(): void
     {
-        $this->setEnv('admin@example.com', 'secret-password', 'Admin');
+        $this->setEnv('admin@example.com', 'Test-Password-2026!', 'Admin');
 
         $this->seed('AdminUserSeeder');
 
@@ -54,16 +54,16 @@ final class AdminUserSeederTest extends CIUnitTestCase
 
         $this->assertNotNull($user);
         $this->assertSame('Admin', $user['name']);
-        $this->assertTrue(password_verify('secret-password', $user['password_hash']));
+        $this->assertTrue(password_verify('Test-Password-2026!', $user['password_hash']));
         $this->assertSame('argon2id', password_get_info($user['password_hash'])['algoName']);
     }
 
     public function testRerunDoesNotDuplicateOrResetPassword(): void
     {
-        $this->setEnv('admin@example.com', 'old-password', 'Admin');
+        $this->setEnv('admin@example.com', 'Old-Password-2026!', 'Admin');
         $this->seed('AdminUserSeeder');
 
-        $this->setEnv('admin@example.com', 'new-password', 'Renamed Admin');
+        $this->setEnv('admin@example.com', 'New-Password-2026!', 'Renamed Admin');
         $this->seed('AdminUserSeeder');
 
         $this->assertSame(1, $this->db->table('users')->countAllResults());
@@ -71,12 +71,21 @@ final class AdminUserSeederTest extends CIUnitTestCase
         $user = $this->db->table('users')->where('email', 'admin@example.com')->get()->getRowArray();
 
         $this->assertSame('Renamed Admin', $user['name']);
-        $this->assertTrue(password_verify('old-password', $user['password_hash']));
+        $this->assertTrue(password_verify('Old-Password-2026!', $user['password_hash']));
     }
 
     public function testMissingConfigurationFails(): void
     {
         $this->setEnv('', '', 'Admin');
+
+        $this->expectException(RuntimeException::class);
+
+        $this->seed('AdminUserSeeder');
+    }
+
+    public function testWeakPasswordFails(): void
+    {
+        $this->setEnv('admin@example.com', 'admin12345!', 'Admin');
 
         $this->expectException(RuntimeException::class);
 

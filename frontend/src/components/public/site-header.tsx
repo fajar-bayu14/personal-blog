@@ -6,7 +6,7 @@ import { Menu, Search } from "lucide-react";
 import { Button, Sheet } from "@/components/public/nb-ui";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-export function SiteHeader({ siteName = "MY BLOG" }: { siteName?: string }) {
+export function SiteHeader({ siteName = "EAST BLOG'S" }: { siteName?: string }) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
@@ -37,6 +37,12 @@ export function SiteHeader({ siteName = "MY BLOG" }: { siteName?: string }) {
           >
             Articles
           </Link>
+          <Link
+            href="/about"
+            className="hover:bg-[var(--nb-yellow)] hover:text-black px-2 py-1 transition-colors"
+          >
+            About
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2.5">
@@ -57,6 +63,13 @@ export function SiteHeader({ siteName = "MY BLOG" }: { siteName?: string }) {
             className="border-[3px] border-[var(--nb-border)] bg-[var(--nb-surface)] px-4 py-3 shadow-[4px_4px_0_var(--nb-shadow)]"
           >
             Articles
+          </Link>
+          <Link
+            href="/about"
+            onClick={() => setMobileOpen(false)}
+            className="border-[3px] border-[var(--nb-border)] bg-[var(--nb-surface)] px-4 py-3 shadow-[4px_4px_0_var(--nb-shadow)]"
+          >
+            About
           </Link>
           <Link
             href="/search"

@@ -6,6 +6,16 @@ use CodeIgniter\Config\BaseConfig;
 
 class App extends BaseConfig
 {
+    public function __construct()
+    {
+        parent::__construct();
+
+        $proxies = env('TRUSTED_PROXIES', '');
+
+        if (is_string($proxies) && trim($proxies) !== '') {
+            $this->proxyIPs = array_values(array_filter(array_map('trim', explode(',', $proxies))));
+        }
+    }
     /**
      * --------------------------------------------------------------------------
      * Base Site URL

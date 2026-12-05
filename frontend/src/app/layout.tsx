@@ -27,11 +27,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "My Blog — Personal Tech Blog & Headless CMS",
-    template: "%s | My Blog",
+    default: "EAST BLOG'S",
+    template: "%s | EAST BLOG'S",
   },
   description:
-    "Fast, reader-first personal blog and headless CMS powered by Next.js and CodeIgniter 4.",
+    "Catatan teknis, arsitektur web, dan pemikiran seputar software engineering di EAST BLOG'S.",
 };
 
 export default function RootLayout({

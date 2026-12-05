@@ -62,7 +62,7 @@ export default async function HomePage({
             )}
           </div>
           <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight">
-            {settings?.site_name || "Personal Blog & Engineering Notes"}
+            {settings?.site_name || "EAST BLOG'S"}
           </h1>
           <p className="max-w-2xl text-base sm:text-lg text-[var(--nb-ink-sec)] leading-relaxed">
             {settings?.site_tagline ||

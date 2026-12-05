@@ -9,6 +9,18 @@ use RuntimeException;
 
 class AdminUserSeeder extends Seeder
 {
+    /**
+     * @var list<string>
+     */
+    private const WEAK_PASSWORDS = [
+        'admin12345!',
+        'change-me',
+        'password',
+        'admin',
+        'secret-password',
+        '123456789012',
+    ];
+
     public function run()
     {
         $email    = strtolower(trim((string) env('ADMIN_EMAIL', '')));
@@ -23,6 +35,10 @@ class AdminUserSeeder extends Seeder
             throw new RuntimeException('ADMIN_EMAIL is not a valid email address.');
         }
 
+        if (strlen($password) < 12 || in_array(strtolower($password), self::WEAK_PASSWORDS, true)) {
+            throw new RuntimeException('ADMIN_PASSWORD must be at least 12 characters and not a known default.');
+        }
+
         $now = date('Y-m-d H:i:s');
         $row = $this->db->table('users')->where('email', $email)->get()->getRowArray();
 
@@ -32,6 +48,8 @@ class AdminUserSeeder extends Seeder
                 'name'       => $name,
                 'updated_at' => $now,
             ]);
+
+            log_message('warning', 'Admin user already exists; password unchanged. Use admin:password to rotate it.');
 
             return;
         }

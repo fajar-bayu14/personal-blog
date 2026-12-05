@@ -15,6 +15,10 @@ REVALIDATE_SECRET=dev-revalidate-secret-change-me
 
 `NEXT_PUBLIC_SITE_URL` must match the browser origin. The BFF rejects state-changing requests whose `Origin` does not match it.
 
+`REVALIDATE_SECRET` is required for `/api/revalidate`; the route returns 503 when it is missing and 401 on a wrong secret. Production responses include HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a report-only CSP.
+
+See [`docs/deploy.md`](../docs/deploy.md) for the production deployment, backup/restore, smoke, monitoring, and rollback runbook.
+
 ## Commands
 
 ```bash

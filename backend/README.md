@@ -69,6 +69,10 @@ php spark migrate
 php spark migrate:rollback
 ```
 
+## Deploy
+
+See [`docs/deploy.md`](../docs/deploy.md) for production env, docroot/TLS, migrations, backup/restore, smoke tests, monitoring, and rollback.
+
 ## Demo content
 
 ```bash
@@ -119,7 +123,24 @@ Create the admin user:
 php spark db:seed AdminUserSeeder
 ```
 
-The seeder inserts only when the email does not exist; rerunning does not reset the password. Passwords use Argon2id.
+The seeder requires a valid email and a password of at least 12 characters, and rejects known defaults. It inserts only when the email does not exist; rerunning does not reset the password. To rotate an existing admin password:
+
+```bash
+php spark admin:password admin@example.com
+```
+
+The command prompts for the new password and never prints it. Passwords use Argon2id.
+
+Production proxy/TLS settings:
+
+```dotenv
+TRUSTED_PROXIES = 127.0.0.1,10.0.0.2
+app.forceGlobalSecureRequests = true
+```
+
+`TRUSTED_PROXIES` is required when the backend runs behind Nginx, a load balancer, Cloudflare, or another reverse proxy; otherwise throttling and feedback de-duplication see the proxy IP. Run `php spark security:check` before deployment; it fails on local defaults, weak secrets, missing proxy trust, HTTP-only mode, and localhost CORS without printing secret values.
+
+`DemoAiPostsSeeder` refuses to run when `CI_ENVIRONMENT=production`.
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |

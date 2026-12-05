@@ -23,7 +23,12 @@ final class Auth extends BaseApiController
         }
 
         $throttler = service('throttler');
+        $ipKey     = 'login_ip_' . sha1($this->request->getIPAddress());
         $key       = 'login_' . sha1($this->request->getIPAddress() . '|' . $email);
+
+        if (! $throttler->check($ipKey, 20, 60)) {
+            return $this->error('Too many login attempts. Try again later.', null, 429);
+        }
 
         if (! $throttler->check($key, 5, 60)) {
             return $this->error('Too many login attempts. Try again later.', null, 429);

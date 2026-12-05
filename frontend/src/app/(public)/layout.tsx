@@ -9,7 +9,7 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const settingsRes = await getSiteSettings();
-  const siteName = settingsRes.data?.site_name || "MY BLOG";
+  const siteName = settingsRes.data?.site_name || "EAST BLOG'S";
 
   return (
     <PublicMotionProvider>

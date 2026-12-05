@@ -23,6 +23,8 @@ final class AuthApiTest extends CIUnitTestCase
     {
         parent::setUp();
 
+        $this->resetServices();
+
         $this->email = 'admin-' . bin2hex(random_bytes(4)) . '@example.com';
 
         $_ENV['JWT_SECRET']      = str_repeat('a', 40);
@@ -31,7 +33,7 @@ final class AuthApiTest extends CIUnitTestCase
         $_ENV['JWT_ACCESS_TTL']  = '900';
         $_ENV['JWT_REFRESH_TTL'] = '604800';
         $_ENV['ADMIN_EMAIL']     = $this->email;
-        $_ENV['ADMIN_PASSWORD']  = 'secret-password';
+        $_ENV['ADMIN_PASSWORD']  = 'Test-Password-2026!';
         $_ENV['ADMIN_NAME']      = 'Admin';
 
         service('cache')->clean();
@@ -131,7 +133,24 @@ final class AuthApiTest extends CIUnitTestCase
 
         $result = $this->withBodyFormat('json')->post('api/v1/auth/login', [
             'email'    => 'rate-limit@example.com',
-            'password' => 'secret-password',
+            'password' => 'Test-Password-2026!',
+        ]);
+
+        $result->assertStatus(429);
+    }
+
+    public function testPerIpLoginBucketBlocksEmailRotation(): void
+    {
+        for ($i = 0; $i < 20; $i++) {
+            $this->withBodyFormat('json')->post('api/v1/auth/login', [
+                'email'    => 'rotating-' . $i . '@example.com',
+                'password' => 'wrong-password',
+            ])->assertStatus(401);
+        }
+
+        $result = $this->withBodyFormat('json')->post('api/v1/auth/login', [
+            'email'    => 'rotating-final@example.com',
+            'password' => 'wrong-password',
         ]);
 
         $result->assertStatus(429);
@@ -155,7 +174,7 @@ final class AuthApiTest extends CIUnitTestCase
     {
         return $this->withBodyFormat('json')->post('api/v1/auth/login', [
             'email'    => $this->email,
-            'password' => 'secret-password',
+            'password' => 'Test-Password-2026!',
         ]);
     }
 }

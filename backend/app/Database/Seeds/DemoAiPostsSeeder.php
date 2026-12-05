@@ -40,6 +40,10 @@ class DemoAiPostsSeeder extends Seeder
 
     public function run()
     {
+        if (ENVIRONMENT === 'production') {
+            throw new RuntimeException('DemoAiPostsSeeder is disabled in production.');
+        }
+
         $directory = FCPATH . 'uploads/demo';
 
         if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {

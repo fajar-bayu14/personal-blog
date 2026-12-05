@@ -16,7 +16,7 @@ export async function GET() {
     getSiteSettings(),
   ]);
 
-  const siteName = settingsRes.data?.site_name || "My Blog";
+  const siteName = settingsRes.data?.site_name || "EAST BLOG'S";
   const siteDesc =
     settingsRes.data?.site_description ||
     "Personal Tech Blog & Headless CMS";

@@ -115,6 +115,8 @@ export interface SiteSettings {
   author_name?: string;
   author_bio?: string;
   author_avatar?: string | null;
+  author_email?: string | null;
+  author_contact?: string | null;
   social_github?: string | null;
   social_twitter?: string | null;
   social_linkedin?: string | null;
