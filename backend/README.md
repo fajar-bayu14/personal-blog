@@ -48,6 +48,23 @@ The backend never renders CodeIgniter views. Every web response is JSON: any pat
 
 The web server document root must point to `backend/public/`, never `backend/`. If it points at the project root, `.env`, `writable/`, and framework files can be downloaded directly — application code cannot prevent that.
 
+## Schema
+
+| Table | Purpose |
+| :--- | :--- |
+| `blog_categories` | Category name, unique slug, description, timestamps |
+| `blog_posts` | Post content, unique slug, `draft`/`published` status, optional category, SEO fields, timestamps |
+| `blog_migrations` | Migration bookkeeping |
+
+Posts reference categories with `ON DELETE SET NULL`. Public feed and category-archive indexes are created by the posts migration.
+
+`views_count` starts at `0` and is changed only by `PostModel::incrementViews()` using an atomic `views_count = views_count + 1`. Every call counts one view; there is no per-view log or de-duplication. The column is excluded from mass assignment.
+
+```bash
+php spark migrate
+php spark migrate:rollback
+```
+
 ## Database
 
 - File: `writable/database/blog.db` (created automatically with its parent directory).

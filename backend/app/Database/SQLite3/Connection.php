@@ -23,6 +23,18 @@ class Connection extends BaseConnection
         'PRAGMA cache_size = -20000',
     ];
 
+    /**
+     * Keeps the parent's SQLite3 driver name so driver-specific framework checks work.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function __construct(array $params)
+    {
+        unset($params['DBDriver']);
+
+        parent::__construct($params);
+    }
+
     public function initialize(): void
     {
         parent::initialize();

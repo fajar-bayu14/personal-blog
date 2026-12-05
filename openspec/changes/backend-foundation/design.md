@@ -23,7 +23,7 @@ See `proposal.md` for motivation. The backend is the stock CodeIgniter 4.7 app: 
 
 ### Custom SQLite3 connection driver for pragmas
 
-CI4's SQLite3 config already supports `foreignKeys`, `busyTimeout`, and `synchronous`, but not `journal_mode`, `temp_store`, or `cache_size`. Rather than scattering `PRAGMA` calls in controllers, add `App\Database\SQLite3\Connection` and set `DBDriver` to its namespace (`App\Database\SQLite3`); CI4 resolves `Connection` (and keeps `Forge`/`Utils` on the built-in SQLite3 driver because the parent's `$DBDriver` stays `SQLite3`). Tiny `Query`, `Result`, `Builder`, and `PreparedQuery` subclasses satisfy CI4's companion-class resolution. `initialize()` applies all six pragmas after the parent connects.
+CI4's SQLite3 config already supports `foreignKeys`, `busyTimeout`, and `synchronous`, but not `journal_mode`, `temp_store`, or `cache_size`. Rather than scattering `PRAGMA` calls in controllers, add `App\Database\SQLite3\Connection` and set `DBDriver` to its namespace (`App\Database\SQLite3`); CI4 instantiates it as the connection. The constructor drops the `DBDriver` parameter so `$db->DBDriver` stays `SQLite3`, which keeps driver-specific framework checks working. Tiny `Query`, `Result`, `Builder`, and `PreparedQuery` subclasses satisfy CI4's companion-class resolution; Forge and Utils resolve to the built-in SQLite3 classes. `initialize()` applies all six pragmas after the parent connects.
 
 Alternative rejected: an event hook, because CI4 has no `DB:connect` event; a `pre_system` bootstrap, because it would connect on every request even when unused and would miss reconnects.
 

@@ -47,6 +47,7 @@ final class DatabaseConnectionTest extends CIUnitTestCase
 
         $db = Database::connect($config, false);
 
+        $this->assertSame('SQLite3', $db->DBDriver);
         $this->assertSame('wal', strtolower((string) $this->pragma($db, 'journal_mode')));
         $this->assertSame('1', (string) $this->pragma($db, 'synchronous'));
         $this->assertSame('1', (string) $this->pragma($db, 'foreign_keys'));
