@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1;
 
 use App\Controllers\Api\BaseApiController;
+use App\Libraries\RevalidationNotifier;
 use App\Libraries\SlugService;
 use CodeIgniter\HTTP\ResponseInterface;
 
@@ -31,7 +32,10 @@ final class AdminCategory extends BaseApiController
             'updated_at'  => $now,
         ]);
 
-        return $this->success($this->present((int) db_connect()->insertID()), 'Category created', null, 201);
+        $category = $this->present((int) db_connect()->insertID());
+        (new RevalidationNotifier())->notify(['categories', 'posts']);
+
+        return $this->success($category, 'Category created', null, 201);
     }
 
     public function update(string $id): ResponseInterface
@@ -56,6 +60,8 @@ final class AdminCategory extends BaseApiController
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
 
+        (new RevalidationNotifier())->notify(['categories', 'posts']);
+
         return $this->success($this->present($categoryId), 'Category updated');
     }
 
@@ -69,6 +75,7 @@ final class AdminCategory extends BaseApiController
         }
 
         db_connect()->table('categories')->where('id', $categoryId)->delete();
+        (new RevalidationNotifier())->notify(['categories', 'posts']);
 
         return $this->success(null, 'Category deleted');
     }

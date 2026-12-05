@@ -33,6 +33,8 @@ JWT_AUDIENCE = my-blog-frontend
 JWT_ACCESS_TTL = 900
 JWT_REFRESH_TTL = 604800
 FEEDBACK_SECRET = <32+ random chars, different from JWT_SECRET>
+FRONTEND_REVALIDATE_URL = https://example.com/api/revalidate
+REVALIDATE_SECRET = <same 32+ secret as the frontend>
 
 ADMIN_NAME = <author name>
 ADMIN_EMAIL = <real admin email>
@@ -139,6 +141,20 @@ Check:
 - `/admin/login` works with the real admin credential.
 - `/admin/posts`, `/admin/comments`, `/admin/settings` load.
 - `/api/revalidate` rejects missing/wrong secret and accepts the configured one.
+
+## 7a. Caching and revalidation
+
+Public reads return `ETag` and `Cache-Control`; a matching `If-None-Match` gets `304`. Next uses tagged revalidation windows: posts/detail 60s, categories/settings/sitemap 300s. Comments, likes, auth, and admin responses are not publicly cached.
+
+After successful post/category/settings changes, the backend calls `FRONTEND_REVALIDATE_URL` with `REVALIDATE_SECRET`. A webhook failure is logged but does not roll back the database.
+
+Manual purge:
+
+```bash
+curl -X POST https://example.com/api/revalidate \
+  -H 'Content-Type: application/json' \
+  -d '{"secret":"<REVALIDATE_SECRET>","tags":["posts"],"slug":"optional-slug"}'
+```
 
 ## 8. Monitoring
 

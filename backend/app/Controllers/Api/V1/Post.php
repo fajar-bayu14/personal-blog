@@ -31,12 +31,12 @@ final class Post extends BaseApiController
                 ->getRowArray();
 
             if ($category === null) {
-                return $this->success([], 'OK', [
+                return $this->cachedSuccess([], 'OK', [
                     'page'        => $page,
                     'per_page'    => $perPage,
                     'total'       => 0,
                     'total_pages' => 0,
-                ]);
+                ], 60);
             }
 
             $posts->where('category_id', (int) $category['id']);
@@ -74,12 +74,12 @@ final class Post extends BaseApiController
 
         $pager = $posts->pager;
 
-        return $this->success($data, 'OK', [
+        return $this->cachedSuccess($data, 'OK', [
             'page'        => (int) $pager->getCurrentPage(),
             'per_page'    => (int) $pager->getPerPage(),
             'total'       => (int) $pager->getTotal(),
             'total_pages' => (int) $pager->getPageCount(),
-        ]);
+        ], 60);
     }
 
     public function show(string $slug): ResponseInterface
@@ -90,11 +90,11 @@ final class Post extends BaseApiController
             return $this->error('Post not found', null, 404);
         }
 
-        return $this->success(PostPresenter::detail(
+        return $this->cachedSuccess(PostPresenter::detail(
             $post,
             $this->categoryFor($post['category_id']),
             $this->mediaFor([$post])[$post['featured_media_id']] ?? null,
-        ));
+        ), 'OK', null, 60);
     }
 
     public function related(string $slug): ResponseInterface
@@ -136,7 +136,7 @@ final class Post extends BaseApiController
             );
         }
 
-        return $this->success($data);
+        return $this->cachedSuccess($data, 'OK', null, 60);
     }
 
     public function view(string $slug): ResponseInterface

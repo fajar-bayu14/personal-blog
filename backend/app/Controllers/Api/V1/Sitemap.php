@@ -18,6 +18,6 @@ final class Sitemap extends BaseApiController
             ->get()
             ->getResultArray();
 
-        return $this->success($rows);
+        return $this->cachedSuccess($rows, 'OK', null, 300);
     }
 }

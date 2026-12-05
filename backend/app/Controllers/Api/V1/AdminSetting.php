@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1;
 
 use App\Controllers\Api\BaseApiController;
+use App\Libraries\RevalidationNotifier;
 use App\Libraries\SettingsService;
 use CodeIgniter\HTTP\ResponseInterface;
 
@@ -18,6 +19,9 @@ final class AdminSetting extends BaseApiController
             return $this->error('Invalid settings payload', null, 422);
         }
 
-        return $this->success((new SettingsService())->update($input), 'Settings updated');
+        $settings = (new SettingsService())->update($input);
+        (new RevalidationNotifier())->notify(['settings']);
+
+        return $this->success($settings, 'Settings updated');
     }
 }

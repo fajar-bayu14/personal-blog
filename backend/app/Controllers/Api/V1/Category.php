@@ -44,6 +44,6 @@ final class Category extends BaseApiController
             ];
         }
 
-        return $this->success($data);
+        return $this->cachedSuccess($data, 'OK', null, 300);
     }
 }

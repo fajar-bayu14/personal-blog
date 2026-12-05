@@ -221,4 +221,10 @@ Comments require a name, optional private email, and 3–2,000 characters. They 
 
 `q` on the public list uses escaped LIKE search on title, excerpt, and content. FTS5, tags, and scheduled publishing are not implemented yet.
 
+### Caching
+
+Public post list/detail, categories, settings, sitemap data, and related posts return `ETag` plus a public `Cache-Control` policy; `If-None-Match` returns 304. Admin/auth/feedback responses use `no-store`.
+
+`FRONTEND_REVALIDATE_URL` and `REVALIDATE_SECRET` let the backend invalidate Next tags after successful post/category/settings changes. Webhook failures are logged and do not roll back the mutation.
+
 Drafts and unknown slugs return `404` JSON. The list response includes pagination metadata in `meta`. Post list and detail responses include `featured_media` (`null` when no image is linked).

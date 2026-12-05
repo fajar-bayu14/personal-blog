@@ -6,6 +6,7 @@ namespace App\Controllers\Api\V1;
 
 use App\Controllers\Api\BaseApiController;
 use App\Libraries\PostPresenter;
+use App\Libraries\RevalidationNotifier;
 use App\Libraries\SlugService;
 use App\Models\PostModel;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -89,6 +90,8 @@ final class AdminPost extends BaseApiController
             return $this->error('Unable to create the post', null, 500);
         }
 
+        (new RevalidationNotifier())->notify(['posts', 'post:' . $data['slug']], $data['slug']);
+
         return $this->success($this->present((int) $id), 'Post created', null, 201);
     }
 
@@ -112,6 +115,8 @@ final class AdminPost extends BaseApiController
             return $this->error('Unable to update the post', null, 500);
         }
 
+        (new RevalidationNotifier())->notify(['posts', 'post:' . $post['slug']], $post['slug']);
+
         return $this->success($this->present($postId), 'Post updated');
     }
 
@@ -124,7 +129,10 @@ final class AdminPost extends BaseApiController
             return $this->error('Post not found', null, 404);
         }
 
+        $slug = $post['slug'];
         model(PostModel::class)->delete($postId);
+
+        (new RevalidationNotifier())->notify(['posts', 'post:' . $slug], $slug);
 
         return $this->success(null, 'Post deleted');
     }

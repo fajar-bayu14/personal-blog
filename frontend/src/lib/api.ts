@@ -30,7 +30,6 @@ export async function apiFetch<T>(
 
   try {
     const res = await fetch(url, {
-      cache: "no-store",
       ...init,
       headers: {
         Accept: "application/json",
@@ -90,42 +89,42 @@ export async function getPosts(query: PostsQuery = {}) {
 
   const qs = params.toString();
   return apiFetch<Post[]>(`/posts${qs ? `?${qs}` : ""}`, {
-    cache: "no-store",
+    next: { revalidate: 60, tags: ["posts"] },
   });
 }
 
 export async function getPostBySlug(slug: string) {
   return apiFetch<Post>(`/posts/${encodeURIComponent(slug)}`, {
-    cache: "no-store",
+    next: { revalidate: 60, tags: ["posts", `post:${slug}`] },
   });
 }
 
 export async function getRelatedPosts(slug: string) {
   return apiFetch<Post[]>(`/posts/${encodeURIComponent(slug)}/related`, {
-    cache: "no-store",
+    next: { revalidate: 120, tags: ["posts", `post:${slug}`] },
   });
 }
 
 export async function getCategories() {
   return apiFetch<Category[]>("/categories", {
-    cache: "no-store",
+    next: { revalidate: 300, tags: ["categories"] },
   });
 }
 
 export async function getTags() {
   return apiFetch<Tag[]>("/tags", {
-    cache: "no-store",
+    next: { revalidate: 300, tags: ["tags"] },
   });
 }
 
 export async function getSiteSettings() {
   return apiFetch<SiteSettings>("/settings", {
-    cache: "no-store",
+    next: { revalidate: 300, tags: ["settings"] },
   });
 }
 
 export async function getSitemapData() {
   return apiFetch<SitemapEntry[]>("/sitemap-data", {
-    cache: "no-store",
+    next: { revalidate: 300, tags: ["posts"] },
   });
 }

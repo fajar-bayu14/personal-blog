@@ -12,6 +12,6 @@ final class Setting extends BaseApiController
 {
     public function index(): ResponseInterface
     {
-        return $this->success((new SettingsService())->publicSettings());
+        return $this->cachedSuccess((new SettingsService())->publicSettings(), 'OK', null, 300);
     }
 }
