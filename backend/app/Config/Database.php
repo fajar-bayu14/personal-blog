@@ -25,26 +25,21 @@ class Database extends Config
      * @var array<string, mixed>
      */
     public array $default = [
-        'DSN'          => '',
-        'hostname'     => 'localhost',
-        'username'     => '',
-        'password'     => '',
-        'database'     => '',
-        'DBDriver'     => 'MySQLi',
-        'DBPrefix'     => '',
-        'pConnect'     => false,
-        'DBDebug'      => true,
-        'charset'      => 'utf8mb4',
-        'DBCollat'     => 'utf8mb4_general_ci',
-        'swapPre'      => '',
-        'encrypt'      => false,
-        'compress'     => false,
-        'strictOn'     => false,
-        'failover'     => [],
-        'port'         => 3306,
-        'numberNative' => false,
-        'foundRows'    => false,
-        'dateFormat'   => [
+        'DSN'         => '',
+        'database'    => 'database/blog.db',
+        'DBDriver'    => 'App\Database\SQLite3',
+        'DBPrefix'    => 'blog_',
+        'pConnect'    => false,
+        'DBDebug'     => true,
+        'charset'     => 'utf8',
+        'DBCollat'    => '',
+        'swapPre'     => '',
+        'strictOn'    => true,
+        'failover'    => [],
+        'foreignKeys' => true,
+        'busyTimeout' => 5000,
+        'synchronous' => 1,
+        'dateFormat'  => [
             'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',
             'time'     => 'H:i:s',
@@ -193,6 +188,18 @@ class Database extends Config
     public function __construct()
     {
         parent::__construct();
+
+        // Resolve relative SQLite paths from writable/ and make sure the directory exists.
+        $path = $this->default['database'];
+        if ($path !== ':memory:' && ! str_starts_with($path, DIRECTORY_SEPARATOR)) {
+            $path                        = WRITEPATH . ltrim($path, '/\\');
+            $this->default['database'] = $path;
+        }
+
+        if ($path !== ':memory:' && ! is_dir(dirname($path))
+            && ! mkdir(dirname($path), 0775, true) && ! is_dir(dirname($path))) {
+            throw new \RuntimeException('Unable to create database directory: ' . dirname($path));
+        }
 
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that

@@ -34,7 +34,7 @@ class Cors extends BaseConfig
          *   - ['http://localhost:8080']
          *   - ['https://www.example.com']
          */
-        'allowedOrigins' => [],
+        'allowedOrigins' => ['http://localhost:3000'],
 
         /**
          * Origin regex patterns for the `Access-Control-Allow-Origin` header.
@@ -102,4 +102,19 @@ class Cors extends BaseConfig
          */
         'maxAge' => 7200,
     ];
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $origins = env('cors.allowedOrigins');
+
+        if (is_string($origins) && $origins !== '') {
+            $this->default['allowedOrigins'] = array_values(array_filter(array_map('trim', explode(',', $origins))));
+        }
+
+        $this->default['allowedHeaders']      = ['Content-Type', 'Authorization', 'Accept'];
+        $this->default['allowedMethods']      = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
+        $this->default['supportsCredentials'] = true;
+    }
 }

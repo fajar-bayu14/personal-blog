@@ -1,69 +1,79 @@
-# CodeIgniter 4 Application Starter
+# Blog Backend (CodeIgniter 4.7)
 
-## What is CodeIgniter?
+Headless CMS API for the personal blog. The Next.js frontend will live in `../frontend/`.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Requirements
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
-
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
-
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
-
-## Installation & updates
-
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
-
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+- PHP 8.2+ with `intl`, `mbstring`, and `sqlite3`
+- Composer
+- SQLite3
 
 ## Setup
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+```bash
+composer install
+cp env .env   # first time only
+```
 
-## Important Change with index.php
+Relevant `.env` keys:
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+```dotenv
+CI_ENVIRONMENT = development
+app.baseURL = 'http://localhost:8080/'
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+# Relative SQLite paths are resolved from writable/.
+database.default.database = database/blog.db
+database.default.DBPrefix = blog_
 
-**Please** read the user guide for a better explanation of how CI4 works!
+# Comma-separated list of frontend origins.
+cors.allowedOrigins = http://localhost:3000
+```
 
-## Repository Management
+## Run
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+```bash
+php spark serve --port 8080
+curl http://localhost:8080/api/v1/health
+```
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+## Test
 
-## Server Requirements
+```bash
+php vendor/bin/phpunit
+```
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+## API-only
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+The backend never renders CodeIgniter views. Every web response is JSON: any path outside `/api/` returns a JSON 404, including unknown routes and exceptions.
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+The web server document root must point to `backend/public/`, never `backend/`. If it points at the project root, `.env`, `writable/`, and framework files can be downloaded directly — application code cannot prevent that.
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+## Database
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+- File: `writable/database/blog.db` (created automatically with its parent directory).
+- Table prefix: `blog_`.
+- Every connection sets WAL, `synchronous=NORMAL`, foreign keys, `busy_timeout=5000`, `temp_store=MEMORY`, and `cache_size=-20000` via `app/Database/SQLite3/Connection.php`.
+- No application tables or migrations exist yet.
+
+`DBPrefix` applies to Query Builder and model table names, not raw SQL. Future FTS5 virtual and shadow tables must use explicit `blog_` names.
+
+## API
+
+All endpoints live under `/api/v1` and use this envelope:
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {},
+  "meta": null
+}
+```
+
+Errors return `success: false`, a `message`, and `errors`. Unknown API routes and unhandled failures are returned as JSON without stack traces.
+
+Available now:
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Service and database status |
